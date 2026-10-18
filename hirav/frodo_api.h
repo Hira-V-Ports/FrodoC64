@@ -10,10 +10,12 @@ extern "C" {
 
 // The machine, from its ROMs (BASIC and KERNAL 8 KiB, characters 4 KiB; the
 // 1541's 16 KiB, or null: the drive is then emulated at the DOS level, which
-// needs Commodore's KERNAL), a disk or archive in drive 8 (a path, or null),
-// and where its messages go.
+// needs Commodore's KERNAL), a disk or archive in drive 8 (a path, or null), a
+// cartridge in the expansion port (a .crt path, or null: Frodo's Cartridge::
+// FromFile, the types it knows), and where its messages go. Nonzero if the
+// cartridge was given and could not be fitted (the reason went to `log`).
 int frodo_init(const uint8_t * basic, const uint8_t * kernal, const uint8_t * chars, const uint8_t * drive,
-               const char * drive8, void (*log)(const char *));
+               const char * drive8, const char * cart, void (*log)(const char *));
 
 // One raster line (63 cycles, PAL); 1 if it began a new frame (VBlank).
 int frodo_line(void);

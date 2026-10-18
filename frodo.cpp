@@ -4,6 +4,7 @@
 //   FrodoC64                  BASIC's READY prompt
 //   FrodoC64 GAME.prg         the program loaded once BASIC is up, and RUN if it is BASIC
 //   FrodoC64 GAME.d64         the disk in drive 8: LOAD"*",8,1 and RUN typed
+//   FrodoC64 GAME.crt         the cartridge in the expansion port, from power-on
 //   launch FrodoC64 GAME.d64  (the terminal: a word that is a program runs it)
 //
 // THE CORE is Frodo 4's (FrodoC64/frodo/, FrodoC64/README.hira-v.md), the
@@ -11,7 +12,9 @@
 // this file is the frontend, reaching the machine through hirav/frodo_api.h. A
 // program or disk is the path given (the shell makes a relative one absolute),
 // or a bare name in each `prg` folder of the settings in turn. Disk images and
-// archives (.d64 .g64 .x64 .t64 .lnx) go in drive 8; anything else is a .prg.
+// archives (.d64 .g64 .x64 .t64 .lnx) go in drive 8, a .crt in the expansion
+// port (the C64 then starts from it, as a real one does: nothing is typed);
+// anything else is a .prg.
 //
 // THE ROMS. A C64 needs its BASIC, KERNAL and character ROMs, and Commodore's
 // are not free to give away: put them in a `roms` folder (C64.app's, shared;
@@ -319,6 +322,7 @@ bool is_disk(const char* s) {
     for (const char* e : { ".d64", ".g64", ".x64", ".t64", ".lnx" }) if (ends_with(s, e)) return true;
     return false;
 }
+bool is_cart(const char* s) { return ends_with(s, ".crt"); }
 void cat(char* d, u32 cap, const char* a, const char* b = "", const char* c = "") {
     u32 n = 0;
     for (const char* s : { a, b, c }) while (*s && n + 1 < cap) d[n++] = *s++;
@@ -353,14 +357,15 @@ u8* load_rom(const char* const* names, u32 size, const char* what, bool needed) 
 }
 
 // What `arg` names: a path as given, or a bare name (NAME, NAME.prg, or NAME
-// with a disk image's extension) in each `prg` folder of the settings in turn.
+// with a disk image's or a cartridge's extension) in each `prg` folder of the
+// settings in turn.
 // Its path into `path`; false if there is nothing there.
 bool find(const char* arg, char* path) {
     if (has_slash(arg)) { cat(path, kPath, arg); return exists(path); }
     bool found = false;
     each_folder("prg", "/sd/c64/", "/net/c64/", [&](const char* dir) {
         if (found) return;
-        for (const char* ext : { "", ".prg", ".d64", ".t64", ".g64" }) {
+        for (const char* ext : { "", ".prg", ".d64", ".t64", ".g64", ".crt" }) {
             join(path, kPath, dir, arg, ext);
             if (exists(path)) { found = true; return; }
         }
@@ -452,9 +457,13 @@ int umain(const Args& args) {
     char arg[kPath] = {};
     if (args.count() > 1) args[1].copy_to(arg, kPath - 1);
     const char* drive8 = nullptr;
+    const char* cart = nullptr;
     if (arg[0]) {
         if (!find(arg, path)) { Line().s("frodo: no such program or disk: ").s(arg).out(); return 1; }
-        if (is_disk(path)) {
+        if (is_cart(path)) {
+            cart = path;
+            Line().s("frodo: ").s(path).s(" in the expansion port").out();
+        } else if (is_disk(path)) {
             drive8 = path;
             g_disk = true;
             Line().s("frodo: ").s(path).s(" in drive 8, loaded once BASIC is up").out();
@@ -466,17 +475,21 @@ int umain(const Args& args) {
     }
     Line().s("frodo: 1541 ").s(drive ? "emulated to its processor (1541 ROM found)" : "emulated at the DOS level").out();
 
-    frodo_init(basic, kernal, chars, drive, drive8, say);
+    const int bad_cart = frodo_init(basic, kernal, chars, drive, drive8, cart, say);
     free(basic); free(kernal); free(chars); free(drive);    // the machine keeps its own copies
+    if (bad_cart) return 1;                                 // why: the machine said
     Line().s("frodo: image at ").x(u32(uintptr_t(__image_start))).out();
 
+    // "Frodo C64 - gorf" for gorf.crt (the file's name, without folder or
+    // extension); just "Frodo C64" at BASIC's prompt.
     char title[usys::kTitleMax] = "Frodo C64";
     if (arg[0]) {
         const char* name = path;
         for (const char* s = path; *s; ++s) if (*s == '/') name = s + 1;
         u32 end = u::strlen(name);
         for (u32 i = end; i-- > 0;) if (name[i] == '.') { end = i; break; }
-        u32 n = 0;
+        u32 n = u::strlen(title);
+        if (end) for (const char* s = " - "; *s && n + 1 < sizeof title; ++s) title[n++] = *s;
         for (u32 i = 0; i < end && n + 1 < sizeof title; ++i) title[n++] = name[i];
         title[n] = 0;
     }

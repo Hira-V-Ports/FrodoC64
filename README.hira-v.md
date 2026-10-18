@@ -8,6 +8,7 @@ core, with a Hira-V frontend.
 FrodoC64                   BASIC's READY prompt
 FrodoC64 GAME.prg          the program loaded once BASIC is up, and RUN if it is BASIC
 FrodoC64 GAME.d64          the disk in drive 8: LOAD"*",8,1 and RUN typed
+FrodoC64 GAME.crt          the cartridge in the expansion port, from power-on
 launch FrodoC64 GAME.d64
 ```
 
@@ -131,6 +132,22 @@ Upstream's auto-start patch, a trap in BASIC's input loop, isn't made. The app
 starts programs itself, from any ROM: once `READY.` is on the screen
 (`frodo_ready`), it loads a `.prg` straight into memory and types `RUN`, or
 types `LOAD"*",8,1` and `RUN` for a disk. That's the same approach as C64.app.
+
+## Cartridges
+
+A `.crt` goes in the expansion port before the C64 is switched on, and the C64
+starts from it as a real one does: nothing is typed. Frodo's own
+`Cartridge::FromFile` reads it, so the types are upstream's: normal 8K and 16K,
+Simons' BASIC, Ocean, Fun Play, Super Games, C64 Games System, Dinamic and
+Zaxxon. Ultimax cartridges (MAX Machine games among them) and the other types
+are refused with a line saying so. `glue.cpp` fits it (`ThePrefs.CartridgePath`,
+which `frodo_init` sets); the host reference takes `FRODOCART=GAME.crt`.
+
+Seen to start on the host reference (2026-10-18): Gorf, Lode Runner, Robotron,
+Dig Dug, Choplifter!, Moon Patrol, Pole Position, Ms. Pac-Man (16K); BadLands,
+Cyberball, Double Dragon (Ocean); Narco Police (Dinamic); Last Ninja Remix (C64
+Games System); Super Zaxxon. **Not yet:** Ghostbusters, Kung-Fu Master and
+Wonder Boy (all marked Ocean) come up as BASIC's screen full of garbage.
 
 ## How it runs
 

@@ -6,14 +6,16 @@
 //
 // ROMDIR holds basic, kernal and chargen (the names ChipsC64/hirav/roms.h
 // knows), and 1541 (or dos1541.bin, 1541.rom) if it is to be emulated at the
-// processor level. FRODODRIVE8=PATH mounts a disk image in drive 8. FRAMES
+// processor level. FRODODRIVE8=PATH mounts a disk image in drive 8, and
+// FRODOCART=PATH a .crt in the expansion port (nothing is loaded then). FRAMES
 // display frames (60 Hz) are run: 985248 cycles a second, a raster line (63
 // cycles) at a time, 800 samples a display frame. A PROG is loaded (and RUN, if
 // it loads at $0801) once BASIC is up; with FRODODRIVE8 and no PROG,
 // LOAD"*",8,1 and RUN are typed. TYPE is typed after that, a key down 2
 // display frames and up 2, by C64 key position ('|' is RETURN, '"' Shift+2).
 // Written: OUT.ppm (the last picture), OUT.raw (every sample, 48 kHz mono s16),
-// and on stdout a line a picture (each VBlank) with its hash.
+// and on stdout a line a picture (each VBlank) with its hash. FRODOSNAP=N also
+// writes OUT-FRAME.ppm every N display frames (what an attract mode shows).
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -88,6 +90,21 @@ static bool key_for(char c, unsigned * set2, bool * shift)
 
 static void log_line(const char * s) { printf("frodo: %s\n", s); }
 
+// The picture now, as a PPM.
+static void write_ppm(const char * path)
+{
+	FILE * p = fopen(path, "wb");
+	fprintf(p, "P6\n%d %d\n255\n", FRODO_W, FRODO_H);
+	const uint32_t * pal = frodo_palette();
+	const uint8_t * b = frodo_bitmap();
+	for (unsigned i = 0; i < FRODO_W * FRODO_H; ++i) {
+		const uint32_t c = pal[b[i] & 15];
+		const uint8_t rgb[3] = { uint8_t(c), uint8_t(c >> 8), uint8_t(c >> 16) };
+		fwrite(rgb, 1, 3, p);
+	}
+	fclose(p);
+}
+
 int main(int argc, char ** argv)
 {
 	if (argc < 3) { fprintf(stderr, "usage: frodohost ROMDIR FRAMES [PROG.prg|-] [OUT] [TYPE]\n"); return 2; }
@@ -97,6 +114,8 @@ int main(int argc, char ** argv)
 	const char * out = argc > 4 ? argv[4] : "frodohost";
 	const char * type = argc > 5 ? argv[5] : nullptr;
 	const char * drive8 = getenv("FRODODRIVE8");
+	const char * cart = getenv("FRODOCART");
+	const unsigned snap = getenv("FRODOSNAP") ? unsigned(atoi(getenv("FRODOSNAP"))) : 0;
 	static const char * const drive_names[] = { "1541", "1541.rom", "1541.bin", "dos1541", "dos1541.bin", nullptr };
 
 	uint8_t * basic = rom(dir, c64h_basic_names, 0x2000, true);
@@ -107,12 +126,12 @@ int main(int argc, char ** argv)
 	uint8_t * prog_d = prog ? slurp(prog, &prog_n) : nullptr;
 	if (prog && !prog_d) { fprintf(stderr, "frodohost: no %s\n", prog); return 1; }
 
-	frodo_init(basic, kernal, chars, drive, drive8, log_line);
+	if (frodo_init(basic, kernal, chars, drive, drive8, cart, log_line)) return 1;
 
 	static int16_t audio[800];
 	FILE * raw = fopen((std::string(out) + ".raw").c_str(), "wb");
 	unsigned pictures = 0, typed_from = 0;
-	bool loaded = !prog_d && !drive8;
+	bool loaded = (!prog_d && !drive8) || cart;
 	uint64_t acc = 0;
 	for (unsigned f = 0; f < frames; ++f) {
 		if (!loaded && frodo_ready()) {
@@ -148,19 +167,11 @@ int main(int argc, char ** argv)
 		}
 		frodo_audio(audio, 800);
 		fwrite(audio, 2, 800, raw);
+		if (snap && (f + 1) % snap == 0) write_ppm((std::string(out) + "-" + std::to_string(f + 1) + ".ppm").c_str());
 	}
 	fclose(raw);
 
-	FILE * p = fopen((std::string(out) + ".ppm").c_str(), "wb");
-	fprintf(p, "P6\n%d %d\n255\n", FRODO_W, FRODO_H);
-	const uint32_t * pal = frodo_palette();
-	const uint8_t * b = frodo_bitmap();
-	for (unsigned i = 0; i < FRODO_W * FRODO_H; ++i) {
-		const uint32_t c = pal[b[i] & 15];
-		const uint8_t rgb[3] = { uint8_t(c), uint8_t(c >> 8), uint8_t(c >> 16) };
-		fwrite(rgb, 1, 3, p);
-	}
-	fclose(p);
+	write_ppm((std::string(out) + ".ppm").c_str());
 	printf("pictures %u in %u display frames\n", pictures, frames);
 	return 0;
 }

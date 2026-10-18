@@ -31,6 +31,7 @@ Prefs & ThePrefs = *new Prefs;		// hirav/Prefs.h: no destructor to register
 
 static void (*s_log)(const char *) = nullptr;		// frodo_init's: the frontend's console
 static void say(const std::string & s) { if (s_log) s_log(s.c_str()); }
+static bool s_cart_fitted = false;					// C64::C64's: Prefs' cartridge is in the port
 
 
 /*
@@ -278,7 +279,19 @@ C64::C64() : quit_requested(false), prefs_editor_requested(false), load_snapshot
 	TheCIA2 = TheCPU1541->TheCIA2 = new MOS6526_2(TheCPU, TheVIC, TheCPU1541);
 	TheIEC = new IEC(this);
 	TheTape = new Tape(TheCIA1);
-	TheCart = new NoCartridge;
+	// The expansion port: the cartridge Prefs names (frodo_init), else none
+	TheCart = nullptr;
+	if (!ThePrefs.CartridgePath.empty()) {
+		std::string error;
+		TheCart = Cartridge::FromFile(ThePrefs.CartridgePath, error);
+		s_cart_fitted = TheCart != nullptr;
+		if (TheCart == nullptr) {
+			say("frodo: cartridge " + ThePrefs.CartridgePath + ": " + error);
+		}
+	}
+	if (TheCart == nullptr) {
+		TheCart = new NoCartridge;
+	}
 
 	TheCPU->SetChips(TheVIC, TheSID, TheCIA1, TheCIA2, TheCart, TheIEC, TheTape);
 
@@ -550,7 +563,7 @@ static void write_to_screen(uint8_t * RAM, const char * str)
 extern "C" {
 
 int frodo_init(const uint8_t * basic, const uint8_t * kernal, const uint8_t * chars, const uint8_t * drive,
-               const char * drive8, void (*log)(const char *))
+               const char * drive8, const char * cart, void (*log)(const char *))
 {
 	s_log = log;
 	if (drive) {
@@ -559,10 +572,13 @@ int frodo_init(const uint8_t * basic, const uint8_t * kernal, const uint8_t * ch
 	if (drive8) {
 		ThePrefs.DrivePath[0] = drive8;
 	}
+	if (cart) {
+		ThePrefs.CartridgePath = cart;
+	}
 	TheC64 = new C64;
 	TheC64->HiravLoadROMs(basic, kernal, chars, drive);
 	TheC64->Reset(false);
-	return 0;
+	return (cart && !s_cart_fitted) ? 1 : 0;
 }
 
 int frodo_line(void)
