@@ -1141,6 +1141,48 @@ inline void MOS6569::el_sprites(uint8_t *chunky_ptr)
 }
 
 
+#ifdef HIRAV
+// Hira-V: the cycles the sprites take from the CPU, as a real VIC takes them.
+// The counters step as upstream's do; the charge differs. Upstream charges 2
+// cycles a sprite on each step, the step to 63 (no fetch follows) included,
+// the Y match (row 0's fetch) not, and a Y-expanded sprite only every other
+// line. A VIC fetches a row for every sprite whose DMA is on at the end of
+// the line, 2 cycles each, with BA low from 3 cycles before each fetch: 19
+// cycles for all eight, not 16. A sprite multiplexer timed to the line on a
+// real C64 ran ahead of it: Double Dragon's title switched its sprite
+// pointers a line early, and each band's last row came from the next band.
+inline int MOS6569::el_update_mc(int raster)
+{
+	int i, j;
+	uint8_t spron = sprite_on;
+	uint8_t spren = me;
+	uint8_t sprye = mye;
+	uint8_t raster8bit = raster;
+	uint16_t *mcp = mc;
+	uint8_t *myp = my;
+	uint32_t ba_low = 0;	// the cycles BA is low, from 3 before sprite 0's fetch
+
+	for (i=0, j=1; i<8; i++, j<<=1, mcp++, myp++) {
+		if ((spren & j) && *myp == raster8bit) {
+			*mcp = 0;
+			spron |= j;
+		} else if (*mcp != 63) {
+			if (!(sprye & j) || !((*myp ^ raster8bit) & 1)) {
+				*mcp += 3;
+				if (*mcp == 63) {
+					spron &= ~j;
+				}
+			}
+		}
+		if (*mcp != 63) {
+			ba_low |= 0x1fu << (2 * i);	// cycles 2i-3 .. 2i+1
+		}
+	}
+
+	sprite_on = spron;
+	return __builtin_popcount(ba_low);
+}
+#else
 inline int MOS6569::el_update_mc(int raster)
 {
 	int i, j;
@@ -1192,6 +1234,7 @@ spr_off:
 	sprite_on = spron;
 	return cycles_used;
 }
+#endif
 
 
 /*

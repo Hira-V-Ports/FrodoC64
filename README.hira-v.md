@@ -62,6 +62,14 @@ Each is marked `Hira-V:` and switched by `HIRAV`, which the Makefile defines.
    `.bss` in it, as C64.app found too): the image was 835 KB, now 311 KB.
 6. **`C64.h` declares the frontend's entry points**: `HiravLine` (one raster
    line), `HiravVBlank` and `HiravLoadROMs`, plus the joystick state.
+7. **The cycles the sprites take from the CPU, as a real VIC takes them**
+   (`VIC.cpp`'s `el_update_mc`). Upstream charges 2 cycles a sprite on each
+   counter step, missing the fetch of row 0 at the Y match and BA going low 3
+   cycles before each fetch: 8 sprites cost 16 cycles a line, not 19. A sprite
+   multiplexer timed on a real C64 then ran ahead. Double Dragon's title
+   switches its sprite pointers (`$D018`) just after the VIC fetches them, and
+   that write landed a line early, so each band of the kanji ended in a row
+   drawn from the next band's sprites.
 
 ## The files
 

@@ -16,6 +16,8 @@
 // Written: OUT.ppm (the last picture), OUT.raw (every sample, 48 kHz mono s16),
 // and on stdout a line a picture (each VBlank) with its hash. FRODOSNAP=N also
 // writes OUT-FRAME.ppm every N display frames (what an attract mode shows).
+// Each .ppm is the last whole picture, copied at its VBlank, as the app shows
+// it: the VIC's buffer itself is part-drawn at the end of most display frames.
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -91,12 +93,14 @@ static bool key_for(char c, unsigned * set2, bool * shift)
 static void log_line(const char * s) { printf("frodo: %s\n", s); }
 
 // The picture now, as a PPM.
+static uint8_t g_picture[FRODO_W * FRODO_H];	// the last whole picture (VBlank)
+
 static void write_ppm(const char * path)
 {
 	FILE * p = fopen(path, "wb");
 	fprintf(p, "P6\n%d %d\n255\n", FRODO_W, FRODO_H);
 	const uint32_t * pal = frodo_palette();
-	const uint8_t * b = frodo_bitmap();
+	const uint8_t * b = g_picture;
 	for (unsigned i = 0; i < FRODO_W * FRODO_H; ++i) {
 		const uint32_t c = pal[b[i] & 15];
 		const uint8_t rgb[3] = { uint8_t(c), uint8_t(c >> 8), uint8_t(c >> 16) };
@@ -160,6 +164,7 @@ int main(int argc, char ** argv)
 			if (frodo_line()) {
 				frodo_vblank();
 				const uint8_t * b = frodo_bitmap();
+				memcpy(g_picture, b, sizeof g_picture);
 				uint32_t h = 2166136261u;
 				for (unsigned i = 0; i < FRODO_W * FRODO_H; ++i) h = (h ^ b[i]) * 16777619u;
 				printf("pic %u frame %u %08x\n", pictures++, f, h);
