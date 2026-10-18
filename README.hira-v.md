@@ -118,8 +118,9 @@ linked**:
     complex `abs`, `sqrt`, `*` and `/`. Checked on the host against `long
     double` libm: errors under 6e-15, and `tan` under 5e-12 relative near its
     poles.
-  - **`__clzsi2`, `__clzdi2` and 64-bit division.** libgcc's versions read
-    `__clz_tab` absolutely.
+  - **`__clzsi2` and `__clzdi2`.** libgcc's versions read `__clz_tab`
+    absolutely. (64-bit division, the same trap, is `user/div64.cpp`, linked
+    into every program.)
 
 **Globals with destructors need `.fini_array`**, which `user/dyn.ld` doesn't
 place, so hvlink refuses the image. `ThePrefs` holds `std::string`s, so
