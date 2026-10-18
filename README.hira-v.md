@@ -70,6 +70,15 @@ Each is marked `Hira-V:` and switched by `HIRAV`, which the Makefile defines.
    switches its sprite pointers (`$D018`) just after the VIC fetches them, and
    that write landed a line early, so each band of the kanji ended in a row
    drawn from the next band's sprites.
+8. **`HiravBorrowed()` on both processors** (`CPUC64.h`, `CPU1541.h`), for
+   `glue.cpp`'s line. While the 1541's processor is awake, the C64 and the
+   drive run an instruction at a time until both have used their line's
+   cycles. Upstream drops what each ran past the line's end, so the C64 ran
+   about an instruction a line fast whenever the drive woke (any VIA
+   interrupt wakes it, even with no disk in use). `glue.cpp` carries it into
+   the next line, as `EmulateLine` does when it runs a line by itself. That
+   was the rest of Double Dragon's title: the same pointer switch landing a
+   line early for a frame or two every second or so.
 
 ## The files
 

@@ -466,7 +466,14 @@ bool C64::HiravLine()
 
 		if (!TheCPU1541->Idle) {
 			// 1541 processor active, alternately execute 6502 and 6510
-			// instructions until both have used up their cycles
+			// instructions until both have used up their cycles. What each
+			// ran past the line's end the next line owes, as when EmulateLine
+			// runs a whole line (borrowed_cycles); upstream drops it, and the
+			// C64 ran about an instruction a line fast while the drive was
+			// awake -- Double Dragon's sprite multiplexer, timed to the line,
+			// then switched a band's pointers a line early now and then.
+			cycles -= TheCPU->HiravBorrowed();
+			cycles_1541 -= TheCPU1541->HiravBorrowed();
 			while (cycles >= 0 || cycles_1541 >= 0) {
 				if (cycles > cycles_1541) {
 					cycles -= TheCPU->EmulateLine(1);
@@ -476,8 +483,11 @@ bool C64::HiravLine()
 					cycle_counter += used;	// Needed for GCR timing
 				}
 			}
+			TheCPU->HiravBorrowed() = -cycles;
+			TheCPU1541->HiravBorrowed() = -cycles_1541;
 		} else {
 			TheCPU->EmulateLine(cycles);
+			TheCPU1541->HiravBorrowed() = 0;	// asleep, it owes nothing
 			cycle_counter += CYCLES_PER_LINE;
 		}
 	} else {

@@ -57,6 +57,10 @@ public:
 	int EmulateLine(int cycles_left);	// Emulate until cycles_left underflows
 	void CountVIATimers(int cycles);
 #endif
+#ifdef HIRAV
+	// Hira-V: the cycles the next line owes (as MOS6510::HiravBorrowed)
+	int &HiravBorrowed() { return borrowed_cycles; }
+#endif
 	void Reset();
 	void AsyncReset();					// Reset the CPU asynchronously
 

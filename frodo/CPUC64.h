@@ -77,6 +77,11 @@ public:
 #else
 	int EmulateLine(int cycles_left);	// Emulate until cycles_left underflows
 #endif
+#ifdef HIRAV
+	// Hira-V: the cycles the next line owes, for the frontend's interleaving
+	// with the 1541 (hirav/glue.cpp), which runs an instruction at a time
+	int &HiravBorrowed() { return borrowed_cycles; }
+#endif
 
 	void Reset();
 	void AsyncReset();					// Reset the CPU asynchronously
