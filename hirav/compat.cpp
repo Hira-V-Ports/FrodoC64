@@ -17,9 +17,10 @@
 //     snprintf (the subset the core's formats use) and fscanf (the Lynx
 //     directory's %d, %c and whitespace).
 //   - <string.h>/<ctype.h>/rand: the few not in libu.
-//   - <math.h>/<complex.h>: what the SID's filter design calls (double): cos,
-//     tan, sincos, atan2, sqrt, and complex abs, sqrt, * and /. Run when the
-//     filter's registers change, not per sample.
+//   - <complex.h>: what the SID's filter design calls (double): complex abs,
+//     arg, sqrt, * and /. Run when the filter's registers change, not per
+//     sample. (The real functions -- cos, tan, sincos, atan2, sqrt -- are the
+//     math library's, payload/libm/.)
 //   - __clzsi2/__clzdi2 (libgcc's read a table absolutely), the std::__throw_*
 //     the containers name (there are no exceptions: a report and exit), and
 //     std::basic_string<char>'s out-of-line members (instantiated here; the
@@ -410,79 +411,11 @@ void abort(void) { fatal("frodo: abort()"); }
  *  <math.h>, <complex.h> (double)
  */
 
-static const double kPi = 3.14159265358979323846, kHalfPi = 1.57079632679489661923, kQuarterPi = 0.78539816339744830962;
-
-double sqrt(double x) { return __builtin_sqrt(x); }		// fsqrt.d (-fno-math-errno)
-double fabs(double x) { return x < 0 ? -x : x; }
-
-// sin and cos of x in [-pi/4, pi/4]: Taylor series to x^17 and x^16 (error
-// below 1e-16 there).
-static double sin_r(double x)
-{
-	const double x2 = x * x;
-	double t = x, s = x;
-	for (int k = 1; k <= 8; ++k) { t *= -x2 / ((2 * k) * (2 * k + 1)); s += t; }
-	return s;
-}
-static double cos_r(double x)
-{
-	const double x2 = x * x;
-	double t = 1, s = 1;
-	for (int k = 1; k <= 8; ++k) { t *= -x2 / ((2 * k - 1) * (2 * k)); s += t; }
-	return s;
-}
-
-void sincos(double x, double * sp, double * cp)
-{
-	// x = q * pi/2 + r, |r| <= pi/4: q rounded to nearest by adding and taking
-	// away 1.5 * 2^52 (no floor, no libgcc conversion; |x| is far below 2^31
-	// times pi/2 here -- filter frequencies)
-	const double magic = 6755399441055744.0;
-	const double q = (x / kHalfPi + magic) - magic;
-	const double r = (x - q * 1.57079632679489655800) - q * 6.12323399573676603587e-17;
-	const double s = sin_r(r), c = cos_r(r);
-	switch (int32_t(q) & 3) {
-		case 0: *sp = s;  *cp = c;  break;
-		case 1: *sp = c;  *cp = -s; break;
-		case 2: *sp = -s; *cp = -c; break;
-		default: *sp = -c; *cp = s; break;
-	}
-}
-double sin(double x) { double s, c; sincos(x, &s, &c); return s; }
-double cos(double x) { double s, c; sincos(x, &s, &c); return c; }
-double tan(double x) { double s, c; sincos(x, &s, &c); return s / c; }
-
-// atan of x in [0, 1]: atan(x) = 2 atan(x / (1 + sqrt(1 + x^2))) brings it to
-// [0, tan(pi/8)], where the series converges fast.
-static double atan_r(double x)
-{
-	const double y = x / (1.0 + sqrt(1.0 + x * x));		// <= 0.4143
-	const double y2 = y * y;
-	double t = y, s = y;
-	for (int k = 1; k <= 20; ++k) { t *= -y2; s += t / (2 * k + 1); }
-	return 2 * s;
-}
-double atan(double x)
-{
-	if (x < 0) return -atan(-x);
-	if (x > 1) return kHalfPi - atan_r(1.0 / x);
-	return atan_r(x);
-}
-double atan2(double y, double x)
-{
-	if (x == 0) return y > 0 ? kHalfPi : y < 0 ? -kHalfPi : 0;
-	const double a = atan(y / x);
-	if (x > 0) return a;
-	return y >= 0 ? a + kPi : a - kPi;
-}
-
-double hypot(double x, double y)
-{
-	x = fabs(x); y = fabs(y);
-	if (x < y) { const double t = x; x = y; y = t; }
-	if (x == 0) return 0;
-	const double r = y / x;
-	return x * sqrt(1 + r * r);
+// The real functions -- sqrt, fabs, sin, cos, tan, sincos, atan, atan2, hypot
+// -- are the math library's (payload/libm/, linked into every program); these
+// complex ones build on them.
+extern "C" {
+double sqrt(double); double fabs(double); double hypot(double, double); double atan2(double, double);
 }
 
 double cabs(double _Complex z) { return hypot(__real__ z, __imag__ z); }
