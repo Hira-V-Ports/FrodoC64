@@ -183,8 +183,10 @@ and presented. The window is `WM_INDEXED8`, with Frodo's Pepto palette fixed.
 
 **The keyboard** is by position, as Frodo's own is: a PC key types the C64 key
 in its place, and Shift is the C64's Shift, so Shift+2 is `"`. Upstream's
-SDL scancode map was carried over to Set-2 codes, with the keypad as joystick
-2. The other keys are listed at the top of `frodo.cpp`.
+SDL scancode map was carried over to USB key usages (`usys::HID_KEY_*`, what
+every keyboard delivers on Hira-V), with the keypad as joystick 2: the map is
+`c64_key()` in `hirav/glue.cpp`, and the other keys are listed at the top of
+`frodo.cpp`.
 
 ## Testing
 
