@@ -253,7 +253,7 @@ void key(const usys::WmEvent& e) {
         if (e.x == usys::KEY_F12) { frodo_reset(); say("reset"); return; }
         if (e.x == usys::KEY_F11) { frodo_restore(); return; }
     }
-    frodo_key(e.a & 0x1FFu, down ? 1 : 0);
+    frodo_key(usys::key_usage(e.a), down ? 1 : 0);
 }
 
 void resized(const usys::WmEvent& e) {

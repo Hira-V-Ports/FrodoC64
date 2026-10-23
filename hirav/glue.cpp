@@ -9,6 +9,7 @@
 // frontend (FrodoC64/frodo.cpp, freestanding like every Hira-V app) reaches it
 // through the C functions at the end, hirav/frodo_api.h.
 #include "sysdeps.h"
+#include "../../usys_abi.hpp"       // the keys' USB usages (usys::HID_KEY_*)
 
 #include "C64.h"
 #include "CPUC64.h"
@@ -66,110 +67,110 @@ Prefs::Prefs()
 
 /*
  *  Display: the VIC's frame buffer, and the keyboard by position -- upstream's
- *  translate_key (Display.cpp), from Set-2 codes instead of SDL scancodes.
+ *  translate_key (Display.cpp), from USB usages instead of SDL scancodes.
  */
 
 #define MATRIX(a,b) (((a) << 3) | (b))
 
-// A Set-2 code (the extended page in bit 8) as upstream's c64_key: MATRIX(row,
+// A key by position (its USB usage, usys::HID_KEY_*) as upstream's c64_key: MATRIX(row,
 // column), | 0x80 for a key the C64 shifts (cursor up/left, F2/4/6/8, INST),
 // | 0x40 for the keypad's joystick (its bits). -1: not a C64 key.
-static int c64_key_of(unsigned set2)
+static int c64_key_of(unsigned usage)
 {
-	switch (set2) {
-		case 0x1c: return MATRIX(1,2);	// A
-		case 0x32: return MATRIX(3,4);	// B
-		case 0x21: return MATRIX(2,4);	// C
-		case 0x23: return MATRIX(2,2);	// D
-		case 0x24: return MATRIX(1,6);	// E
-		case 0x2b: return MATRIX(2,5);	// F
-		case 0x34: return MATRIX(3,2);	// G
-		case 0x33: return MATRIX(3,5);	// H
-		case 0x43: return MATRIX(4,1);	// I
-		case 0x3b: return MATRIX(4,2);	// J
-		case 0x42: return MATRIX(4,5);	// K
-		case 0x4b: return MATRIX(5,2);	// L
-		case 0x3a: return MATRIX(4,4);	// M
-		case 0x31: return MATRIX(4,7);	// N
-		case 0x44: return MATRIX(4,6);	// O
-		case 0x4d: return MATRIX(5,1);	// P
-		case 0x15: return MATRIX(7,6);	// Q
-		case 0x2d: return MATRIX(2,1);	// R
-		case 0x1b: return MATRIX(1,5);	// S
-		case 0x2c: return MATRIX(2,6);	// T
-		case 0x3c: return MATRIX(3,6);	// U
-		case 0x2a: return MATRIX(3,7);	// V
-		case 0x1d: return MATRIX(1,1);	// W
-		case 0x22: return MATRIX(2,7);	// X
-		case 0x35: return MATRIX(3,1);	// Y
-		case 0x1a: return MATRIX(1,4);	// Z
+	switch (usage) {
+		case usys::HID_KEY_A: return MATRIX(1,2);	// A
+		case usys::HID_KEY_B: return MATRIX(3,4);	// B
+		case usys::HID_KEY_C: return MATRIX(2,4);	// C
+		case usys::HID_KEY_D: return MATRIX(2,2);	// D
+		case usys::HID_KEY_E: return MATRIX(1,6);	// E
+		case usys::HID_KEY_F: return MATRIX(2,5);	// F
+		case usys::HID_KEY_G: return MATRIX(3,2);	// G
+		case usys::HID_KEY_H: return MATRIX(3,5);	// H
+		case usys::HID_KEY_I: return MATRIX(4,1);	// I
+		case usys::HID_KEY_J: return MATRIX(4,2);	// J
+		case usys::HID_KEY_K: return MATRIX(4,5);	// K
+		case usys::HID_KEY_L: return MATRIX(5,2);	// L
+		case usys::HID_KEY_M: return MATRIX(4,4);	// M
+		case usys::HID_KEY_N: return MATRIX(4,7);	// N
+		case usys::HID_KEY_O: return MATRIX(4,6);	// O
+		case usys::HID_KEY_P: return MATRIX(5,1);	// P
+		case usys::HID_KEY_Q: return MATRIX(7,6);	// Q
+		case usys::HID_KEY_R: return MATRIX(2,1);	// R
+		case usys::HID_KEY_S: return MATRIX(1,5);	// S
+		case usys::HID_KEY_T: return MATRIX(2,6);	// T
+		case usys::HID_KEY_U: return MATRIX(3,6);	// U
+		case usys::HID_KEY_V: return MATRIX(3,7);	// V
+		case usys::HID_KEY_W: return MATRIX(1,1);	// W
+		case usys::HID_KEY_X: return MATRIX(2,7);	// X
+		case usys::HID_KEY_Y: return MATRIX(3,1);	// Y
+		case usys::HID_KEY_Z: return MATRIX(1,4);	// Z
 
-		case 0x45: return MATRIX(4,3);	// 0
-		case 0x16: return MATRIX(7,0);	// 1
-		case 0x1e: return MATRIX(7,3);	// 2
-		case 0x26: return MATRIX(1,0);	// 3
-		case 0x25: return MATRIX(1,3);	// 4
-		case 0x2e: return MATRIX(2,0);	// 5
-		case 0x36: return MATRIX(2,3);	// 6
-		case 0x3d: return MATRIX(3,0);	// 7
-		case 0x3e: return MATRIX(3,3);	// 8
-		case 0x46: return MATRIX(4,0);	// 9
+		case usys::HID_KEY_0: return MATRIX(4,3);	// 0
+		case usys::HID_KEY_1: return MATRIX(7,0);	// 1
+		case usys::HID_KEY_2: return MATRIX(7,3);	// 2
+		case usys::HID_KEY_3: return MATRIX(1,0);	// 3
+		case usys::HID_KEY_4: return MATRIX(1,3);	// 4
+		case usys::HID_KEY_5: return MATRIX(2,0);	// 5
+		case usys::HID_KEY_6: return MATRIX(2,3);	// 6
+		case usys::HID_KEY_7: return MATRIX(3,0);	// 7
+		case usys::HID_KEY_8: return MATRIX(3,3);	// 8
+		case usys::HID_KEY_9: return MATRIX(4,0);	// 9
 
-		case 0x29: return MATRIX(7,4);	// Space
-		case 0x0e: return MATRIX(7,1);	// ` : left arrow
-		case 0x5d: return MATRIX(6,6);	// \ : up arrow
-		case 0x41: return MATRIX(5,7);	// ,
-		case 0x49: return MATRIX(5,4);	// .
-		case 0x4e: return MATRIX(5,0);	// - : +
-		case 0x55: return MATRIX(5,3);	// = : -
-		case 0x54: return MATRIX(5,6);	// [ : @
-		case 0x5b: return MATRIX(6,1);	// ] : *
-		case 0x4c: return MATRIX(5,5);	// ; : :
-		case 0x52: return MATRIX(6,2);	// ' : ;
-		case 0x4a: return MATRIX(6,7);	// /
+		case usys::HID_KEY_SPACE: return MATRIX(7,4);	// Space
+		case usys::HID_KEY_GRAVE: return MATRIX(7,1);	// ` : left arrow
+		case usys::HID_KEY_BACKSLASH: return MATRIX(6,6);	// \ : up arrow
+		case usys::HID_KEY_COMMA: return MATRIX(5,7);	// ,
+		case usys::HID_KEY_PERIOD: return MATRIX(5,4);	// .
+		case usys::HID_KEY_MINUS: return MATRIX(5,0);	// - : +
+		case usys::HID_KEY_EQUALS: return MATRIX(5,3);	// = : -
+		case usys::HID_KEY_LBRACKET: return MATRIX(5,6);	// [ : @
+		case usys::HID_KEY_RBRACKET: return MATRIX(6,1);	// ] : *
+		case usys::HID_KEY_SEMICOLON: return MATRIX(5,5);	// ; : :
+		case usys::HID_KEY_APOSTROPHE: return MATRIX(6,2);	// ' : ;
+		case usys::HID_KEY_SLASH: return MATRIX(6,7);	// /
 
-		case 0x76: return MATRIX(7,7);			// Esc: RUN/STOP
-		case 0x5a: return MATRIX(0,1);			// Enter: RETURN
-		case 0x66:								// Backspace
-		case 0x171: return MATRIX(0,0);			// Delete: INST/DEL
-		case 0x170: return MATRIX(0,0) | 0x80;	// Insert: INST
-		case 0x16c: return MATRIX(6,3);			// Home: CLR/HOME
-		case 0x169: return MATRIX(6,0);			// End: pound
-		case 0x17d: return MATRIX(6,6);			// Page Up: up arrow
-		case 0x17a: return MATRIX(6,5);			// Page Down: =
+		case usys::HID_KEY_ESCAPE: return MATRIX(7,7);			// Esc: RUN/STOP
+		case usys::HID_KEY_ENTER: return MATRIX(0,1);			// Enter: RETURN
+		case usys::HID_KEY_BACKSPACE:								// Backspace
+		case usys::HID_KEY_DELETE: return MATRIX(0,0);			// Delete: INST/DEL
+		case usys::HID_KEY_INSERT: return MATRIX(0,0) | 0x80;	// Insert: INST
+		case usys::HID_KEY_HOME: return MATRIX(6,3);			// Home: CLR/HOME
+		case usys::HID_KEY_END: return MATRIX(6,0);			// End: pound
+		case usys::HID_KEY_PAGEUP: return MATRIX(6,6);			// Page Up: up arrow
+		case usys::HID_KEY_PAGEDOWN: return MATRIX(6,5);			// Page Down: =
 
-		case 0x14:								// left Ctrl
-		case 0x0d:								// Tab
-		case 0x114: return MATRIX(7,2);			// right Ctrl: CTRL
-		case 0x12: return MATRIX(1,7);			// left Shift
-		case 0x59: return MATRIX(6,4);			// right Shift
-		case 0x11:								// left Alt
-		case 0x111: return MATRIX(7,5);			// right Alt: C=
+		case usys::HID_KEY_LCTRL:								// left Ctrl
+		case usys::HID_KEY_TAB:								// Tab
+		case usys::HID_KEY_RCTRL: return MATRIX(7,2);			// right Ctrl: CTRL
+		case usys::HID_KEY_LSHIFT: return MATRIX(1,7);			// left Shift
+		case usys::HID_KEY_RSHIFT: return MATRIX(6,4);			// right Shift
+		case usys::HID_KEY_LALT:								// left Alt
+		case usys::HID_KEY_RALT: return MATRIX(7,5);			// right Alt: C=
 
-		case 0x175: return MATRIX(0,7) | 0x80;	// cursor up
-		case 0x172: return MATRIX(0,7);			// cursor down
-		case 0x16b: return MATRIX(0,2) | 0x80;	// cursor left
-		case 0x174: return MATRIX(0,2);			// cursor right
+		case usys::HID_KEY_UP: return MATRIX(0,7) | 0x80;	// cursor up
+		case usys::HID_KEY_DOWN: return MATRIX(0,7);			// cursor down
+		case usys::HID_KEY_LEFT: return MATRIX(0,2) | 0x80;	// cursor left
+		case usys::HID_KEY_RIGHT: return MATRIX(0,2);			// cursor right
 
-		case 0x05: return MATRIX(0,4);			// F1
-		case 0x06: return MATRIX(0,4) | 0x80;	// F2
-		case 0x04: return MATRIX(0,5);			// F3
-		case 0x0c: return MATRIX(0,5) | 0x80;	// F4
-		case 0x03: return MATRIX(0,6);			// F5
-		case 0x0b: return MATRIX(0,6) | 0x80;	// F6
-		case 0x83: return MATRIX(0,3);			// F7
-		case 0x0a: return MATRIX(0,3) | 0x80;	// F8
+		case usys::HID_KEY_F1: return MATRIX(0,4);			// F1
+		case usys::HID_KEY_F2: return MATRIX(0,4) | 0x80;	// F2
+		case usys::HID_KEY_F3: return MATRIX(0,5);			// F3
+		case usys::HID_KEY_F4: return MATRIX(0,5) | 0x80;	// F4
+		case usys::HID_KEY_F5: return MATRIX(0,6);			// F5
+		case usys::HID_KEY_F6: return MATRIX(0,6) | 0x80;	// F6
+		case usys::HID_KEY_F7: return MATRIX(0,3);			// F7
+		case usys::HID_KEY_F8: return MATRIX(0,3) | 0x80;	// F8
 
-		case 0x70:								// keypad 0
-		case 0x73: return 0x10 | 0x40;			// keypad 5: fire
-		case 0x69: return 0x06 | 0x40;			// keypad 1: down left
-		case 0x72: return 0x02 | 0x40;			// keypad 2: down
-		case 0x7a: return 0x0a | 0x40;			// keypad 3: down right
-		case 0x6b: return 0x04 | 0x40;			// keypad 4: left
-		case 0x74: return 0x08 | 0x40;			// keypad 6: right
-		case 0x6c: return 0x05 | 0x40;			// keypad 7: up left
-		case 0x75: return 0x01 | 0x40;			// keypad 8: up
-		case 0x7d: return 0x09 | 0x40;			// keypad 9: up right
+		case usys::HID_KEY_KP_0:								// keypad 0
+		case usys::HID_KEY_KP_5: return 0x10 | 0x40;			// keypad 5: fire
+		case usys::HID_KEY_KP_1: return 0x06 | 0x40;			// keypad 1: down left
+		case usys::HID_KEY_KP_2: return 0x02 | 0x40;			// keypad 2: down
+		case usys::HID_KEY_KP_3: return 0x0a | 0x40;			// keypad 3: down right
+		case usys::HID_KEY_KP_4: return 0x04 | 0x40;			// keypad 4: left
+		case usys::HID_KEY_KP_6: return 0x08 | 0x40;			// keypad 6: right
+		case usys::HID_KEY_KP_7: return 0x05 | 0x40;			// keypad 7: up left
+		case usys::HID_KEY_KP_8: return 0x01 | 0x40;			// keypad 8: up
+		case usys::HID_KEY_KP_9: return 0x09 | 0x40;			// keypad 9: up right
 	}
 	return -1;
 }
@@ -187,9 +188,9 @@ void Display::ReleaseAll()
 	joystick_ = 0xff;
 }
 
-void Display::Key(unsigned set2, bool down)
+void Display::Key(unsigned usage, bool down)
 {
-	int c64_key = c64_key_of(set2 & 0x1ff);
+	int c64_key = c64_key_of(usage & 0xff);
 	if (c64_key < 0) {
 		return;
 	}
@@ -611,9 +612,9 @@ void frodo_audio(int16_t * buf, int n)
 	TheC64->TheSID->HiravRender(buf, n);
 }
 
-void frodo_key(unsigned set2, int down)
+void frodo_key(unsigned usage, int down)
 {
-	TheC64->TheDisplay->Key(set2, down != 0);
+	TheC64->TheDisplay->Key(usage, down != 0);
 }
 
 void frodo_release_keys(void)

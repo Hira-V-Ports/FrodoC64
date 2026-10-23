@@ -61,31 +61,31 @@ static uint8_t * rom(const char * dir, const char * const * names, size_t want, 
 	return nullptr;
 }
 
-// A character typed by C64 key position: its Set-2 code, and whether Shift is held.
-static bool key_for(char c, unsigned * set2, bool * shift)
+// A character typed by C64 key position: its USB usage (usys::HID_KEY_*), and whether Shift is held.
+static bool key_for(char c, unsigned * usage, bool * shift)
 {
 	static const char * letters = "abcdefghijklmnopqrstuvwxyz";
-	static const unsigned lcode[26] = { 0x1c,0x32,0x21,0x23,0x24,0x2b,0x34,0x33,0x43,0x3b,0x42,0x4b,0x3a,
-	                                    0x31,0x44,0x4d,0x15,0x2d,0x1b,0x2c,0x3c,0x2a,0x1d,0x22,0x35,0x1a };
-	static const unsigned dcode[10] = { 0x45,0x16,0x1e,0x26,0x25,0x2e,0x36,0x3d,0x3e,0x46 };
+	static const unsigned lcode[26] = { 0x04,0x05,0x06,0x07,0x08,0x09,0x0a,0x0b,0x0c,0x0d,0x0e,0x0f,0x10,
+	                                    0x11,0x12,0x13,0x14,0x15,0x16,0x17,0x18,0x19,0x1a,0x1b,0x1c,0x1d };
+	static const unsigned dcode[10] = { 0x27,0x1e,0x1f,0x20,0x21,0x22,0x23,0x24,0x25,0x26 };
 	*shift = false;
 	if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a');
-	if (const char * p = strchr(letters, c); p && c) { *set2 = lcode[p - letters]; return true; }
-	if (c >= '0' && c <= '9') { *set2 = dcode[c - '0']; return true; }
+	if (const char * p = strchr(letters, c); p && c) { *usage = lcode[p - letters]; return true; }
+	if (c >= '0' && c <= '9') { *usage = dcode[c - '0']; return true; }
 	switch (c) {
-		case ' ': *set2 = 0x29; return true;
-		case '|': *set2 = 0x5a; return true;			// RETURN
-		case '"': *set2 = 0x1e; *shift = true; return true;	// Shift+2
-		case '$': *set2 = 0x25; *shift = true; return true;	// Shift+4
-		case ',': *set2 = 0x41; return true;
-		case '.': *set2 = 0x49; return true;
-		case '/': *set2 = 0x4a; return true;
-		case '+': *set2 = 0x4e; return true;
-		case '-': *set2 = 0x55; return true;
-		case '*': *set2 = 0x5b; return true;
-		case ':': *set2 = 0x4c; return true;
-		case ';': *set2 = 0x52; return true;
-		case '=': *set2 = 0x17a; return true;
+		case ' ': *usage = 0x2c; return true;
+		case '|': *usage = 0x28; return true;			// RETURN
+		case '"': *usage = 0x1f; *shift = true; return true;	// Shift+2
+		case '$': *usage = 0x21; *shift = true; return true;	// Shift+4
+		case ',': *usage = 0x36; return true;
+		case '.': *usage = 0x37; return true;
+		case '/': *usage = 0x38; return true;
+		case '+': *usage = 0x2d; return true;
+		case '-': *usage = 0x2e; return true;
+		case '*': *usage = 0x30; return true;
+		case ':': *usage = 0x33; return true;
+		case ';': *usage = 0x34; return true;
+		case '=': *usage = 0x4e; return true;
 	}
 	return false;
 }
@@ -154,8 +154,8 @@ int main(int argc, char ** argv)
 			if (k < strlen(type)) {
 				unsigned code; bool shift;
 				if (key_for(type[k], &code, &shift)) {
-					if (phase == 0) { if (shift) frodo_key(0x12, 1); frodo_key(code, 1); }
-					if (phase == 2) { frodo_key(code, 0); if (shift) frodo_key(0x12, 0); }
+					if (phase == 0) { if (shift) frodo_key(0xe1, 1); frodo_key(code, 1); }	// 0xe1: left Shift
+					if (phase == 2) { frodo_key(code, 0); if (shift) frodo_key(0xe1, 0); }
 				}
 			}
 		}

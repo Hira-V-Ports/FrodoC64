@@ -26,10 +26,10 @@ public:
 	int BitmapXMod() { return DISPLAY_X; }
 	void PollKeyboard(uint8_t * key_matrix, uint8_t * rev_matrix, uint8_t * joystick);
 
-	// Hira-V: the frontend's side. Key(code, down): a Set-2 code (hid_input.hpp
-	// KeyEvent, the extended page in bit 8) pressed or let go, mapped by
-	// position to the C64's keyboard as Frodo maps SDL's scancodes.
-	void Key(unsigned set2, bool down);
+	// Hira-V: the frontend's side. Key(code, down): a key's USB usage
+	// (usys::HID_KEY_*) pressed or let go, mapped by position to the C64's
+	// keyboard as Frodo maps SDL's scancodes.
+	void Key(unsigned usage, bool down);
 	void ReleaseAll();
 	int led[4] = {};						// The drive LEDs as last set
 

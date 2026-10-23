@@ -32,8 +32,8 @@ const uint32_t * frodo_palette(void);
 // n samples of the SID, 48 kHz mono, made now.
 void frodo_audio(int16_t * buf, int n);
 
-// A key by position: its Set-2 code (the extended page in bit 8), down or up.
-void frodo_key(unsigned set2, int down);
+// A key by position: its USB usage (usys::HID_KEY_*), down or up.
+void frodo_key(unsigned usage, int down);
 void frodo_release_keys(void);
 // Joystick port 1 or 2 (port & 1: 0 is port 1), FRODO_JOY_* held.
 #define FRODO_JOY_UP 0x01
