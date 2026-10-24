@@ -20,7 +20,7 @@
 //   - <complex.h>: what the SID's filter design calls (double): complex abs,
 //     arg, sqrt, * and /. Run when the filter's registers change, not per
 //     sample. (The real functions -- cos, tan, sincos, atan2, sqrt -- are the
-//     math library's, payload/umath/.)
+//     math library's, software/lib/umath/.)
 //   - __clzsi2/__clzdi2 (libgcc's read a table absolutely), the std::__throw_*
 //     the containers name (there are no exceptions: a report and exit), and
 //     std::basic_string<char>'s out-of-line members (instantiated here; the
@@ -412,7 +412,7 @@ void abort(void) { fatal("frodo: abort()"); }
  */
 
 // The real functions -- sqrt, fabs, sin, cos, tan, sincos, atan, atan2, hypot
-// -- are the math library's (payload/umath/, linked into every program); these
+// -- are the math library's (software/lib/umath/, linked into every program); these
 // complex ones build on them.
 extern "C" {
 double sqrt(double); double fabs(double); double hypot(double, double); double atan2(double, double);
