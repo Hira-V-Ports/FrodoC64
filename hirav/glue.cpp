@@ -9,7 +9,7 @@
 // frontend (FrodoC64/frodo.cpp, freestanding like every Hira-V app) reaches it
 // through the C functions at the end, hirav/frodo_api.h.
 #include "sysdeps.h"
-#include "../../usys_abi.hpp"       // the keys' USB usages (usys::HID_KEY_*)
+#include "usys_abi.hpp"              // the keys' USB usages (usys::HID_KEY_*)
 
 #include "C64.h"
 #include "CPUC64.h"
