@@ -1,0 +1,3 @@
+# FrodoC64.app の言葉、日本語。ウィンドウはマシンの画面だけ、題はプログラムかディスクの名前。
+info.name        = Frodo C64
+info.description = 1541 付きのコモドール 64：FrodoC64.app ゲーム.prg、ゲーム.d64

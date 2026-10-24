@@ -1,0 +1,4 @@
+# FrodoC64.app's words, in English. The window shows only the machine's screen;
+# its title is the program's or disk's name.
+info.name        = Frodo C64
+info.description = A Commodore 64 with a 1541: FrodoC64.app GAME.prg or GAME.d64.
