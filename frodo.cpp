@@ -29,8 +29,8 @@
 //
 // THE SETTINGS, /sd/config/FrodoC64/app.cfg over app.base.cfg (ucfg):
 //
-//   roms = /sd/roms/c64/     where the ROMs are; one line a folder, in order
-//   prg = /sd/c64/           where a bare program or disk name is looked for; likewise
+//   roms = /sd/data/roms/c64/   where the ROMs are; one line a folder, in order
+//   prg = /sd/data/assets/c64/  where a bare program or disk name is looked for; likewise
 //
 // THE CLOCK. Frodo Lite runs a raster line (63 cycles, PAL) at a time. Each
 // display frame (60 Hz) runs its share of the PAL C64's 985248 cycles a second
@@ -347,7 +347,7 @@ template <class F> void each_folder(const char* key, const char* d1, const char*
 
 u8* load_rom(const char* const* names, u32 size, const char* what, bool needed) {
     u8* found = nullptr;
-    each_folder("roms", "/sd/roms/c64/", "/net/roms/c64/", [&](const char* dir) {
+    each_folder("roms", "/net/data/roms/c64/", "/sd/data/roms/c64/", [&](const char* dir) {
         for (const char* const* n = names; *n && !found; ++n) {
             char path[kPath];
             join(path, kPath, dir, *n);
@@ -368,7 +368,7 @@ u8* load_rom(const char* const* names, u32 size, const char* what, bool needed) 
 bool find(const char* arg, char* path) {
     if (has_slash(arg)) { cat(path, kPath, arg); return exists(path); }
     bool found = false;
-    each_folder("prg", "/sd/c64/", "/net/c64/", [&](const char* dir) {
+    each_folder("prg", "/net/data/assets/c64/", "/sd/data/assets/c64/", [&](const char* dir) {
         if (found) return;
         for (const char* ext : { "", ".prg", ".d64", ".t64", ".g64", ".crt" }) {
             join(path, kPath, dir, arg, ext);
@@ -386,7 +386,7 @@ bool open_window(const char* title, const ucfg::State& state, const Args& args) 
     usys::WmCreate req{};
     usys::WmGeometry geo{};
     const bool have_geo = wm_geometry(-1, &geo) == 0;
-    // 2x unless --1x .. --4x, cut to what the screen holds (user/magnify.hpp)
+    // 2x unless --1x .. --4x, cut to what the screen holds (apps/common/magnify.hpp)
     if (magnify::no_border(args)) { g_px = 32; g_py = 35; g_pw = 320; g_ph = 200; }
     const u32 mag = magnify::choose(args, g_pw, g_ph, 2, have_geo ? &geo : nullptr);
     req.w = g_pw; req.h = g_ph;
