@@ -12,14 +12,21 @@ FrodoC64 GAME.crt          the cartridge in the expansion port, from power-on
 launch FrodoC64 GAME.d64
 ```
 
-**Status: a first port.** It boots, runs programs, and draws and plays
-correctly, in the emulator and in the host reference. A display frame's
-emulation takes **1.1 ms of its 16.7** (6.5% of the A25's instructions) running
-a raster-bar demo with sound. That's about an eighth of C64.app's cost after all
-its optimisation (`docs/ChipsC64_Porting.md`): Frodo Lite runs a raster line at
-a time, where chips ticks every chip on every cycle. **Disks are untested**:
-they need Commodore's ROMs (see [The ROMs](#the-roms)), and only the free Open
-ROMs were available. What the port taught is in `docs/FrodoC64_Porting.md`.
+**Status.** Built for both machines (`DYN_APPS` in `software/Makefile`).
+- **The Tang** (A25, RV32): it boots, runs programs and cartridges, and draws
+  and plays correctly, in the emulator and in the host reference. A display
+  frame's emulation takes **1.1 ms of its 16.7** (6.5% of the A25's
+  instructions) running a raster-bar demo with sound. That's about an eighth of
+  C64.app's cost after all its optimisation (`docs/ChipsC64_Porting.md`): Frodo
+  Lite runs a raster line at a time, where chips ticks every chip on every
+  cycle. Not run on the board yet.
+- **The Blackhole** (X280, RV64): boots the free Open ROMs to READY and runs a
+  typed program (2026-10-23, `hw_platform/blackhole/docs/Porting.md` §14).
+- **Disks are untested.** They need Commodore's ROMs (see
+  [The ROMs](#the-roms)); a set was staged on 2026-10-18
+  (`docs/FrodoC64_Porting.md`), but no disk has been run yet.
+
+What the port taught is in `docs/FrodoC64_Porting.md`.
 
 ## Where it came from
 
@@ -58,7 +65,7 @@ Each is marked `Hira-V:` and switched by `HIRAV`, which the Makefile defines.
    included: identical.
 4. **No `std::format`.** Four messages, in `CPUC64`, `CPU1541` and `IEC`.
 5. **`VIC.cpp`'s `TextColorTable` on the heap.** It's 512 KiB, and as a
-   static array it was 512 KiB of zeros in the image (`user/dyn.ld` places
+   static array it was 512 KiB of zeros in the image (`software/lib/libu/dyn.ld` places
    `.bss` in it, as C64.app found too): the image was 835 KB, now 311 KB.
 6. **`C64.h` declares the frontend's entry points**: `HiravLine` (one raster
    line), `HiravVBlank` and `HiravLoadROMs`, plus the joystick state.
@@ -119,19 +126,20 @@ linked**:
     double` libm: errors under 6e-15, and `tan` under 5e-12 relative near its
     poles.
   - **`__clzsi2` and `__clzdi2`.** libgcc's versions read `__clz_tab`
-    absolutely. (64-bit division, the same trap, is `user/div64.cpp`, linked
-    into every program.)
+    absolutely. (64-bit division, the same trap, is libu's
+    `software/lib/libu/div64.cpp`, linked into every program.)
 
-**Globals with destructors need `.fini_array`**, which `user/dyn.ld` doesn't
-place, so hvlink refuses the image. `ThePrefs` holds `std::string`s, so
+**Globals with destructors need `.fini_array`**, which `software/lib/libu/dyn.ld`
+doesn't place, so hvlink refuses the image. `ThePrefs` holds `std::string`s, so
 `hirav/Prefs.h` declares it as a reference to a heap object. A Hira-V program
 ends by `exit`, so static destructors would never run anyway.
 
 ## The ROMs
 
 A C64 needs its BASIC (8 KiB), KERNAL (8 KiB) and character (4 KiB) ROMs.
-They're looked for in the settings' `roms` folders: `/sd/roms/c64/` then
-`/net/roms/c64/`, the same as C64.app's, under the names in
+They're looked for in the settings' `roms` folders: `/net/data/roms/c64/` then
+`/sd/data/roms/c64/`, the same as C64.app's (programs and disks in
+`/net/data/assets/c64/`, then `/sd/data/assets/c64/`), under the names in
 `ChipsC64/hirav/roms.h`. The 1541 is emulated in one of two ways:
 
 - **With the 1541's ROM** (16 KiB: `1541`, `1541.rom`, `dos1541.bin`), down
@@ -144,7 +152,8 @@ They're looked for in the settings' `roms` folders: `/sd/roms/c64/` then
 
 **So disks need Commodore's ROMs.** The MEGA65 project's free Open ROMs boot
 BASIC and run programs, but their KERNAL isn't patched, and there's no free
-1541 ROM. All testing so far used Open ROMs.
+1541 ROM. The first round of testing used Open ROMs only; Commodore's were
+staged on 2026-10-18 (`docs/FrodoC64_Porting.md`).
 
 Upstream's auto-start patch, a trap in BASIC's input loop, isn't made. The app
 starts programs itself, from any ROM: once `READY.` is on the screen
@@ -202,5 +211,6 @@ with identical screens: BASIC's output, typed lines and `LIST` alike. Their
 palettes differ, Pepto's against chips's. In the emulator, a raster-bar demo
 with a sawtooth playing ran with no display frame missed.
 
-Not yet done: a disk test (Commodore's ROMs), an `emu/tests/frodo.sh`, typing
-tested through the app in the emulator, and the board.
+Not yet done: a disk test (Commodore's ROMs), an `emu/tests/frodo.sh` (none
+exists; card images on Linux go through `emu/tools/linux/`), typing tested
+through the app in the emulator, and the Tang board.
