@@ -12,14 +12,15 @@ FrodoC64 GAME.crt          the cartridge in the expansion port, from power-on
 launch FrodoC64 GAME.d64
 ```
 
-**Status.** Built for both machines (`DYN_APPS` in `software/Makefile`).
+**Status.** Built for both machines (`DYN_APPS` in `software/Makefile`), and tested
+working on both (2026-10-26).
 - **The Tang** (A25, RV32): it boots, runs programs and cartridges, and draws
   and plays correctly, in the emulator and in the host reference. A display
   frame's emulation takes **1.1 ms of its 16.7** (6.5% of the A25's
   instructions) running a raster-bar demo with sound. That's about an eighth of
   C64.app's cost after all its optimisation (`docs/ChipsC64_Porting.md`): Frodo
   Lite runs a raster line at a time, where chips ticks every chip on every
-  cycle. Not run on the board yet.
+  cycle. Works on the board (2026-10-26); the figures are the emulator's.
 - **The Blackhole** (X280, RV64): boots the free Open ROMs to READY and runs a
   typed program (2026-10-23, `hw_platform/blackhole/docs/Porting.md` §14).
 - **Disks are untested.** They need Commodore's ROMs (see
@@ -189,6 +190,8 @@ can't drift. A 440 Hz tone (frequency register 7493) measures 440.03 Hz.
 **The picture.** The VIC draws 384 × 272 colour numbers, borders included, 50
 times a second. At each VBlank the frame is copied into a free window buffer
 and presented. The window is `WM_INDEXED8`, with Frodo's Pepto palette fixed.
+The window manager magnifies it: 2× by default, `--1x`..`--4x` to choose;
+`--no-border` shows the 320 × 200 screen alone (`a136aad`).
 
 **The keyboard** is by position, as Frodo's own is: a PC key types the C64 key
 in its place, and Shift is the C64's Shift, so Shift+2 is `"`. Upstream's
