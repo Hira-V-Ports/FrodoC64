@@ -190,8 +190,13 @@ can't drift. A 440 Hz tone (frequency register 7493) measures 440.03 Hz.
 **The picture.** The VIC draws 384 × 272 colour numbers, borders included, 50
 times a second. At each VBlank the frame is copied into a free window buffer
 and presented. The window is `WM_INDEXED8`, with Frodo's Pepto palette fixed.
-The window manager magnifies it: 2× by default, `--1x`..`--4x` to choose;
-`--no-border` shows the 320 × 200 screen alone (`a136aad`).
+The picture is a canvas view of the machine's own size, drawn by the window manager at the
+window's size, box-filtered (`software/apps/common/picture.hpp`). Drag the frame to any size: the
+picture fits inside, centred, with its proportions kept; let go and the window shrinks round it.
+Ctrl+F11 / Ctrl+F12 step to the next whole size down / up (¼ to 4×); it never goes below ¼ or
+above 4×. It opens at the size it last had (`state.cfg` `main.w`/`main.h`), or with
+`--size=WxH`, `--size=I:O` (input to output pixels: `2:1` half, `1:3` three times) or
+`--size=auto` (the biggest whole size that fits the screen, 2× at most; also the first time). `--no-border` shows the 320 × 200 screen alone (`a136aad`).
 
 **The keyboard** is by position, as Frodo's own is: a PC key types the C64 key
 in its place, and Shift is the C64's Shift, so Shift+2 is `"`. Upstream's
