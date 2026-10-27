@@ -220,5 +220,5 @@ palettes differ, Pepto's against chips's. In the emulator, a raster-bar demo
 with a sawtooth playing ran with no display frame missed.
 
 Not yet done: a disk test (Commodore's ROMs), an `emu/tests/frodo.sh` (none
-exists; card images on Linux go through `emu/tools/linux/`), typing tested
+exists; card images come from `emu/tests/fixture.sh`), typing tested
 through the app in the emulator, and the Tang board.
