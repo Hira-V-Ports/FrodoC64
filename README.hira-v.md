@@ -18,7 +18,7 @@ working on both (2026-10-26).
   and plays correctly, in the emulator and in the host reference. A display
   frame's emulation takes **1.1 ms of its 16.7** (6.5% of the A25's
   instructions) running a raster-bar demo with sound. That's about an eighth of
-  C64.app's cost after all its optimisation (`docs/ChipsC64_Porting.md`): Frodo
+  ChipsC64.app's cost after all its optimisation (`docs/ChipsC64_Porting.md`): Frodo
   Lite runs a raster line at a time, where chips ticks every chip on every
   cycle. Works on the board (2026-10-26); the figures are the emulator's.
 - **The Blackhole** (X280, RV64): boots the free Open ROMs to READY and runs a
@@ -67,7 +67,7 @@ Each is marked `Hira-V:` and switched by `HIRAV`, which the Makefile defines.
 4. **No `std::format`.** Four messages, in `CPUC64`, `CPU1541` and `IEC`.
 5. **`VIC.cpp`'s `TextColorTable` on the heap.** It's 512 KiB, and as a
    static array it was 512 KiB of zeros in the image (`software/lib/libu/dyn.ld` places
-   `.bss` in it, as C64.app found too): the image was 835 KB, now 311 KB.
+   `.bss` in it, as ChipsC64.app found too): the image was 835 KB, now 311 KB.
 6. **`C64.h` declares the frontend's entry points**: `HiravLine` (one raster
    line), `HiravVBlank` and `HiravLoadROMs`, plus the joystick state.
 7. **The cycles the sprites take from the CPU, as a real VIC takes them**
@@ -139,7 +139,7 @@ ends by `exit`, so static destructors would never run anyway.
 
 A C64 needs its BASIC (8 KiB), KERNAL (8 KiB) and character (4 KiB) ROMs.
 They're looked for in the settings' `roms` folders: `/net/data/roms/c64/` then
-`/sd/data/roms/c64/`, the same as C64.app's (programs and disks in
+`/sd/data/roms/c64/`, the same as ChipsC64.app's (programs and disks in
 `/net/data/assets/c64/`, then `/sd/data/assets/c64/`), under the names in
 `ChipsC64/hirav/roms.h`. The 1541 is emulated in one of two ways:
 
@@ -159,7 +159,7 @@ staged on 2026-10-18 (`docs/FrodoC64_Porting.md`).
 Upstream's auto-start patch, a trap in BASIC's input loop, isn't made. The app
 starts programs itself, from any ROM: once `READY.` is on the screen
 (`frodo_ready`), it loads a `.prg` straight into memory and types `RUN`, or
-types `LOAD"*",8,1` and `RUN` for a disk. That's the same approach as C64.app.
+types `LOAD"*",8,1` and `RUN` for a disk. That's the same approach as ChipsC64.app.
 
 ## Cartridges
 
@@ -182,7 +182,7 @@ Wonder Boy (all marked Ocean) come up as BASIC's screen full of garbage.
 **The clock.** Each display frame (60 Hz) runs its share of the PAL C64's
 985,248 cycles a second, a raster line (63 cycles) at a time, through an
 accumulator: 260 or 261 lines. So the machine keeps its own speed, unlike
-C64.app, which runs 0.127% slow. Each display frame then takes 800 samples
+ChipsC64.app, which runs 0.127% slow. Each display frame then takes 800 samples
 of the SID, which is what the audio service plays. Frodo's SID renders against
 time, sampling the registers through a per-line ring, so sound and machine
 can't drift. A 440 Hz tone (frequency register 7493) measures 440.03 Hz.
@@ -214,7 +214,7 @@ g++ -O2 -std=c++20 -w -DHIRAV -DPRECISE_CPU_CYCLES=1 -DPRECISE_CIA_CYCLES=1 \
 ./frodohost ROMDIR FRAMES [PROG.prg|-] [OUT] [TYPE]   # FRODODRIVE8=GAME.d64 to mount a disk
 ```
 
-On the host, with Open ROMs and C64.app's test programs, Frodo and chips end
+On the host, with Open ROMs and ChipsC64.app's test programs, Frodo and chips end
 with identical screens: BASIC's output, typed lines and `LIST` alike. Their
 palettes differ, Pepto's against chips's. In the emulator, a raster-bar demo
 with a sawtooth playing ran with no display frame missed.
