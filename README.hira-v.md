@@ -198,18 +198,18 @@ above 4×. It opens at the size it last had (`state.cfg` `main.w`/`main.h`), or 
 `--size=WxH`, `--size=I:O` (input to output pixels: `2:1` half, `1:3` three times) or
 `--size=auto` (the biggest whole size that fits the screen, 2× at most; also the first time). `--no-border` shows the 320 × 200 screen alone (`a136aad`).
 
-**The keyboard** is by position, as Frodo's own is: a PC key types the C64 key
-in its place, and Shift is the C64's Shift, so Shift+2 is `"`. Upstream's
-SDL scancode map was carried over to USB key usages (`usys::HID_KEY_*`, what
-every keyboard delivers on Hira-V), with the keypad as joystick 2: the map is
-`c64_key()` in `hirav/glue.cpp`, and the other keys are listed at the top of
-`frodo.cpp`.
+**The keyboard** is the C64s' own, shared with Chips C64 (`software/apps/common/c64keyboard.hpp`;
+docs/Gamepads.md, "The C64s"): by characters (the default: Shift+' types `"`, the C64's Shift+2)
+or, with `keyboard = positions`, by position as Frodo's own was (Shift+2 types `"`). It sets the
+C64's key matrix (`frodo_matrix`). The C64's own keys (RUN/STOP, RESTORE, C=, CTRL, F1–F8,
+CLR/HOME, pound, the arrows) and both joysticks are game controls, edited with Ctrl+F2; their
+defaults are listed at the top of `frodo.cpp`.
 
 ## Testing
 
 ```sh
 g++ -O2 -std=c++20 -w -DHIRAV -DPRECISE_CPU_CYCLES=1 -DPRECISE_CIA_CYCLES=1 \
-    -IFrodoC64/hirav -IFrodoC64/frodo -IChipsC64/hirav \
+    -IFrodoC64/hirav -IFrodoC64/frodo -IChipsC64/hirav -I../apps/common \
     FrodoC64/frodo/*.cpp FrodoC64/hirav/glue.cpp FrodoC64/host/frodohost.cpp -o frodohost
 ./frodohost ROMDIR FRAMES [PROG.prg|-] [OUT] [TYPE]   # FRODODRIVE8=GAME.d64 to mount a disk
 ```

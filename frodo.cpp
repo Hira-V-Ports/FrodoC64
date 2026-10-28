@@ -31,6 +31,8 @@
 //
 //   roms = /sd/data/roms/c64/   where the ROMs are; one line a folder, in order
 //   prg = /sd/data/assets/c64/  where a bare program or disk name is looked for; likewise
+//   keyboard = characters       how the PC's keys type: characters (what a key types is what
+//                               the C64 gets) or positions (the C64's key where the PC's is)
 //
 // THE CLOCK. Frodo Lite runs a raster line (63 cycles, PAL) at a time. Each
 // display frame (60 Hz) runs its share of the PAL C64's 985248 cycles a second
@@ -46,19 +48,19 @@
 // six shows a picture twice, as a 50 Hz machine on a 60 Hz screen must. The
 // window is WM_INDEXED8, its palette Frodo's 16 (Pepto's) colours, fixed.
 //
-// THE KEYBOARD is the C64's, by position, as Frodo's own is: the key where a
-// C64 key is types it, and Shift is the C64's Shift (Shift+2 is ", as printed
-// on a C64). The PC keys with no C64 key there:
+// THE KEYBOARD is the C64s' own (apps/common/c64keyboard.hpp, Chips C64's too): by characters
+// (the setting's default: Shift+' types ", the C64's Shift+2) or by positions (Frodo's own way:
+// Shift+2 types "). Return, Space, Backspace (DEL; Shift: INST), Insert, Delete and the arrows
+// (the cursor keys) either way: the C64's matrix keys, into Frodo's (frodo_matrix).
 //
-//   Esc            RUN/STOP                 ` (left of 1)   left arrow
-//   Backspace, Delete  INST/DEL             Insert         INST
-//   Home           CLR/HOME                 End            pound
-//   Page Up        up arrow                 Page Down      =
-//   Tab, Ctrl      CTRL                     Alt            C=
-//   arrows         the cursor keys          F1..F8         F1..F8
-//   keypad         joystick 2 (5 or 0: fire)
-//   F11            RESTORE                  F12            reset
-//   Pause          pause
+// THE C64'S OWN KEYS AND ITS JOYSTICKS are game controls (lib/libu/upadmap.hpp; docs/Gamepads.md
+// "The C64s"): RUN/STOP, RESTORE, C=, CTRL, F1..F8, CLR/HOME, the pound, the arrows <- and ^, and
+// both joysticks, each bound to keys and/or a game controller's controls, in
+// /sd/config/FrodoC64/controls.cfg over controls.base.cfg (Esc, Page Up, Left Alt, Tab, F1..F8,
+// Home, End, `, Page Down; joystick 2 on the keypad). Ctrl+F2 opens the system's dialog for them.
+// A key bound to one is the function's, not typed. And the app's own:
+//
+//   F12            reset                    Pause          pause
 //
 // Every 10 s it says what a display frame's emulation took; on closing, what
 // it measured.
@@ -68,6 +70,8 @@
 #include "hirav/frodo_api.h"
 #include "../ChipsC64/hirav/roms.h"
 #include "ui/fit.hpp"
+#include "c64keyboard.hpp"                 // apps/common: the C64s' keyboard and controls
+#include "upadmap.hpp"                     // the game controls (lib/libu)
 
 using namespace u;
 
@@ -122,6 +126,9 @@ u32  g_queued = 0;
 // State.
 bool g_paused = false;
 bool g_quit = false;
+c64kbd::Keyboard g_kbd;                     // the PC's keys as the C64's
+upadmap::Input*  g_controls = nullptr;      // the C64's own keys and its joysticks (game controls)
+upadmap::Edges   g_edges;
 u64  g_cycles = 0;                         // the accumulator: cycles owed to the machine
 u8*  g_prg = nullptr;                      // a program to load once BASIC is up
 u32  g_prg_size = 0;
@@ -217,6 +224,8 @@ void sound_out(u32 n, const i16* from) {
 // ---------------------------------------------------------------------------
 //  One display frame
 // ---------------------------------------------------------------------------
+void controls_frame();                     // (Keys, below)
+
 void run_frame() {
     const Clock t0 = clock();
     // The program, or the disk's LOAD, once BASIC is up.
@@ -233,6 +242,7 @@ void run_frame() {
         }
     }
     ++g_boot;
+    controls_frame();                              // the C64's keys pressed and let go, the joysticks
     for (g_cycles += kCyclesPerSecond; g_cycles >= 60 * kCyclesPerLine; g_cycles -= 60 * kCyclesPerLine) {
         if (frodo_line()) {
             frodo_vblank();
@@ -255,8 +265,40 @@ void run_frame() {
 // ---------------------------------------------------------------------------
 //  Keys
 // ---------------------------------------------------------------------------
+void matrix(int m, bool down) { frodo_matrix(unsigned(m), down ? 1 : 0); }
+
+// Once a frame: each function pressed or let go -- a C64 key held while it is, RESTORE the NMI
+// -- and each joystick as its functions are held.
+void controls_frame() {
+    if (!g_controls) return;
+    g_controls->poll();
+    g_edges.each(*g_controls, 0, [](u32 f, bool down) {
+        const c64kbd::Function& fn = c64kbd::kFunctions[f];
+        if (fn.m == c64kbd::kRestore) { if (down) frodo_restore(); }
+        else if (fn.m >= 0) g_kbd.press(c64kbd::Key{fn.m, fn.shift}, down, matrix);
+    });
+    u8 j[3] = {};
+    for (u32 f = 0; f < c64kbd::kFunctionCount; ++f)
+        if (c64kbd::kFunctions[f].port && g_controls->down(0, f)) j[c64kbd::kFunctions[f].port] |= c64kbd::kFunctions[f].joy;
+    g_controls->end_frame();
+    frodo_joystick(0, j[1]);                          // (c64kbd's JOY_* are FRODO_JOY_*)
+    frodo_joystick(1, j[2]);
+}
+
+void release_all() {
+    g_kbd.release_all(matrix);
+    frodo_release_keys();
+    if (g_controls) g_controls->all_up();
+    g_edges.release(0, [](u32, bool) {});
+}
+
 void key(const usys::WmEvent& e) {
     if (g_pic.key(e)) return;                         // Ctrl+F11 / Ctrl+F12: the next whole size (picture.hpp)
+    if (upadmap::dialog_key(e)) {                     // Ctrl+F2: the game controls' dialog
+        if (g_controls && g_controls->open_dialog("Frodo C64", nullptr, 0) <= 0) say("the controls dialog would not start");
+        return;
+    }
+    if (g_controls) g_controls->key(e);
     const bool down = e.y & usys::KEY_PRESSED;
     if (down && (e.y & usys::KEY_REPEAT)) return;      // the C64 repeats keys itself
     if (down) {
@@ -266,9 +308,10 @@ void key(const usys::WmEvent& e) {
             return;
         }
         if (e.x == usys::KEY_F12) { frodo_reset(); say("reset"); return; }
-        if (e.x == usys::KEY_F11) { frodo_restore(); return; }
     }
-    frodo_key(usys::key_usage(e.a), down ? 1 : 0);
+    const u8 code = u8(usys::key_usage(e.a));
+    if (down && g_controls && g_controls->key_bound(0, code)) return;   // a function's key (controls_frame)
+    g_kbd.key(code, down ? e.b : 0, (e.y & usys::MOD_SHIFT) != 0, down, matrix);
 }
 
 u32  g_due = 0;
@@ -292,8 +335,8 @@ void events(bool block) {
             case usys::WM_EV_FRAME: tick(u16(e.x)); break;
             case usys::WM_EV_RESIZED: g_pic.resized(e); break;
             case usys::WM_EV_CLOSE: g_quit = true; break;
-            case usys::WM_EV_FOCUS: if (!e.a) frodo_release_keys(); break;
-            case usys::WM_EV_LOST:  frodo_release_keys(); break;
+            case usys::WM_EV_FOCUS: if (!e.a) release_all(); break;
+            case usys::WM_EV_LOST:  release_all(); break;
             }
         }
         if (n < 16) return;
@@ -481,6 +524,20 @@ int umain(const Args& args) {
     Line().s("frodo: 1541 ").s(drive ? "emulated to its processor (1541 ROM found)" : "emulated at the DOS level").out();
 
     const int bad_cart = frodo_init(basic, kernal, chars, drive, drive8, cart, say);
+    {
+        // The keyboard's way, and the game controls: controls.cfg beside the settings, over its base.
+        char mode[16] = {};
+        if (g_config.get("keyboard", mode, sizeof mode) && ustr(mode) == ustr("positions")) g_kbd.mode = c64kbd::Keyboard::Positions;
+        static char name[96], cpath[kPath];
+        static const char* names[c64kbd::kFunctionCount];
+        for (u32 f = 0; f < c64kbd::kFunctionCount; ++f) names[f] = c64kbd::kFunctions[f].name;
+        ucfg::app_name(args, name, sizeof name);
+        cat(cpath, kPath, "/sd/config/", name, "/controls.cfg");
+        g_controls = new upadmap::Input();
+        g_controls->begin(cpath, names, c64kbd::kFunctionCount, 1);
+        if (!g_controls->load()) Line().s("frodo: controls: neither ").s(cpath).s(" nor its .base.cfg").out();
+        Line().s("frodo: keyboard by ").s(g_kbd.mode == c64kbd::Keyboard::Positions ? "positions" : "characters").out();
+    }
     free(basic); free(kernal); free(chars); free(drive);    // the machine keeps its own copies
     if (bad_cart) return 1;                                 // why: the machine said
     Line().s("frodo: image at ").x(u32(uintptr_t(__image_start))).out();

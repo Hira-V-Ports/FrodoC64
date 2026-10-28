@@ -27,6 +27,7 @@
 #include "frodo_api.h"
 #include "hirav_fs.h"
 #include "roms.h"
+#include "c64keyboard.hpp"		// apps/common: a PC key's place as the C64's matrix key
 
 namespace hirav_fs {
 bool is_directory(const std::string & p) { struct stat st; return !p.empty() && stat(p.c_str(), &st) == 0 && S_ISDIR(st.st_mode); }
@@ -154,8 +155,9 @@ int main(int argc, char ** argv)
 			if (k < strlen(type)) {
 				unsigned code; bool shift;
 				if (key_for(type[k], &code, &shift)) {
-					if (phase == 0) { if (shift) frodo_key(0xe1, 1); frodo_key(code, 1); }	// 0xe1: left Shift
-					if (phase == 2) { frodo_key(code, 0); if (shift) frodo_key(0xe1, 0); }
+					const int m = c64kbd::of_position(uint8_t(code));	// by position, Shift the C64's
+					if (m >= 0 && phase == 0) { if (shift) frodo_matrix(c64kbd::LSHIFT, 1); frodo_matrix(unsigned(m), 1); }
+					if (m >= 0 && phase == 2) { frodo_matrix(unsigned(m), 0); if (shift) frodo_matrix(c64kbd::LSHIFT, 0); }
 				}
 			}
 		}

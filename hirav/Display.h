@@ -29,7 +29,7 @@ public:
 	// Hira-V: the frontend's side. Key(code, down): a key's USB usage
 	// (usys::HID_KEY_*) pressed or let go, mapped by position to the C64's
 	// keyboard as Frodo maps SDL's scancodes.
-	void Key(unsigned usage, bool down);
+	void Key(unsigned m, bool down);	// a matrix key (row * 8 + column)
 	void ReleaseAll();
 	int led[4] = {};						// The drive LEDs as last set
 
@@ -39,7 +39,7 @@ private:
 	C64 * the_c64;
 	uint8_t key_matrix_[8];					// The C64's keyboard matrix, active low
 	uint8_t rev_matrix_[8];
-	uint8_t joystick_;						// The numeric keypad's joystick
+	uint8_t joystick_;						// (none here: the joysticks are frodo_joystick's)
 };
 
 #endif // ndef DISPLAY_H
