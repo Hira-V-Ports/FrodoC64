@@ -56,7 +56,7 @@
 // THE C64'S OWN KEYS AND ITS JOYSTICKS are game controls (lib/libu/upadmap.hpp; docs/Gamepads.md
 // "The C64s"): RUN/STOP, RESTORE, C=, CTRL, F1..F8, CLR/HOME, the pound, the arrows <- and ^, and
 // both joysticks, each bound to keys and/or a game controller's controls, in
-// /sd/config/FrodoC64/controls.cfg over controls.base.cfg (Esc, Page Up, Left Alt, Tab, F1..F8,
+// /sd/config/FrodoC64/controls.cfg over controls.base.cfg (Esc, Page Up, the Alts, Tab and Left Ctrl, F1..F8,
 // Home, End, `, Page Down; joystick 2 on the keypad). Ctrl+F2 opens the system's dialog for them.
 // A key bound to one is the function's, not typed. And the app's own:
 //

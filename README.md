@@ -47,8 +47,8 @@ function's, not typed; the PC's Shift held goes with a function's key (Shift+RUN
 |---|---|
 | RUN/STOP | Esc |
 | RESTORE | Page Up |
-| C= (Commodore) | Left Alt |
-| CTRL | Tab |
+| C= (Commodore) | Left Alt, Right Alt |
+| CTRL | Tab, Left Ctrl |
 | F1 – F8 | F1 – F8 |
 | CLR/HOME | Home |
 | Pound | End |
@@ -57,7 +57,7 @@ function's, not typed; the PC's Shift held goes with a function's key (Shift+RUN
 | Joystick 1 up, down, left, right, fire | none |
 | Joystick 2 up, down, left, right, fire | keypad 8, 2, 4, 6, 0 |
 
-(Ctrl is not CTRL by default: bind Left Ctrl to CTRL in the dialog if you want it.)
+A function can have up to four bindings: the `+` beside its key box in the dialog adds one.
 
 ## The app's own keys
 
