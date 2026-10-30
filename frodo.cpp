@@ -37,7 +37,7 @@
 // THE CLOCK. Frodo Lite runs a raster line (63 cycles, PAL) at a time. Each
 // display frame (60 Hz) runs its share of the PAL C64's 985248 cycles a second
 // (an accumulator: 260 or 261 lines), so the machine keeps its own speed; and
-// takes 800 samples of the SID, what the audio service plays in a display frame
+// takes 800 samples of the SID, what the Audio Service plays in a display frame
 // -- Frodo's SID renders against time, not cycles, so the two cannot drift. The
 // window asks for WM_EV_FRAME, one a display frame: the display is the clock,
 // as in QuickNES.app and C64.app.

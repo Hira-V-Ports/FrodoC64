@@ -183,7 +183,7 @@ Wonder Boy (all marked Ocean) come up as BASIC's screen full of garbage.
 985,248 cycles a second, a raster line (63 cycles) at a time, through an
 accumulator: 260 or 261 lines. So the machine keeps its own speed, unlike
 ChipsC64.app, which runs 0.127% slow. Each display frame then takes 800 samples
-of the SID, which is what the audio service plays. Frodo's SID renders against
+of the SID, which is what the Audio Service plays. Frodo's SID renders against
 time, sampling the registers through a per-line ring, so sound and machine
 can't drift. A 440 Hz tone (frequency register 7493) measures 440.03 Hz.
 
