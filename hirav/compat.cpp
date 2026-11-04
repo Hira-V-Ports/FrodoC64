@@ -21,7 +21,7 @@
 //     arg, sqrt, * and /. Run when the filter's registers change, not per
 //     sample. (The real functions -- cos, tan, sincos, atan2, sqrt -- are the
 //     math library's, software/lib/umath/.)
-//   - __clzsi2/__clzdi2 (libgcc's read a table absolutely), the std::__throw_*
+//   - the std::__throw_*
 //     the containers name (there are no exceptions: a report and exit), and
 //     std::basic_string<char>'s out-of-line members (instantiated here; the
 //     library's copy is not linked).
@@ -458,27 +458,8 @@ double _Complex __divdc3(double a, double b, double c, double d)
 }
 
 
-/*
- *  libgcc's count-leading-zeros (its version reads __clz_tab absolutely)
- */
-
-int __clzsi2(unsigned x)
-{
-	if (!x) return 32;
-	int n = 0;
-	if (!(x & 0xffff0000u)) { n += 16; x <<= 16; }
-	if (!(x & 0xff000000u)) { n += 8; x <<= 8; }
-	if (!(x & 0xf0000000u)) { n += 4; x <<= 4; }
-	if (!(x & 0xc0000000u)) { n += 2; x <<= 2; }
-	if (!(x & 0x80000000u)) { n += 1; }
-	return n;
-}
-int __clzdi2(unsigned long long x)
-{
-	return (x >> 32) ? __clzsi2(unsigned(x >> 32)) : 32 + __clzsi2(unsigned(x));
-}
-
-// 64-bit division (__udivdi3 and its kin): user/div64.cpp, linked into every program.
+// libgcc's count-leading-zeros and 64-bit division (__clzsi2, __udivdi3 and their kin):
+// lib/libu/div64.cpp, linked into every program.
 
 }  // extern "C"
 
