@@ -25,9 +25,9 @@ working on both (2026-10-26).
   typed program (2026-10-23, `hw_platform/blackhole/docs/Porting.md` §14).
 - **Disks are untested.** They need Commodore's ROMs (see
   [The ROMs](#the-roms)); a set was staged on 2026-10-18
-  (`docs/FrodoC64_Porting.md`), but no disk has been run yet.
+  (`software/ports/FrodoC64/docs/FrodoC64_Porting.md`), but no disk has been run yet.
 
-What the port taught is in `docs/FrodoC64_Porting.md`.
+What the port taught is in `software/ports/FrodoC64/docs/FrodoC64_Porting.md`.
 
 ## Where it came from
 
@@ -154,7 +154,7 @@ They're looked for in the settings' `roms` folders: `/net/data/roms/c64/` then
 **So disks need Commodore's ROMs.** The MEGA65 project's free Open ROMs boot
 BASIC and run programs, but their KERNAL isn't patched, and there's no free
 1541 ROM. The first round of testing used Open ROMs only; Commodore's were
-staged on 2026-10-18 (`docs/FrodoC64_Porting.md`).
+staged on 2026-10-18 (`software/ports/FrodoC64/docs/FrodoC64_Porting.md`).
 
 Upstream's auto-start patch, a trap in BASIC's input loop, isn't made. The app
 starts programs itself, from any ROM: once `READY.` is on the screen

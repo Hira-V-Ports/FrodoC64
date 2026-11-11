@@ -2,7 +2,7 @@
 
 `FrodoC64.app` ("Frodo C64"): a PAL Commodore 64 with a 1541 drive, Christian Bauer's Frodo
 with a Hira-V frontend — the everyday C64 on the Tang. How it was ported and its internals:
-[README.hira-v.md](README.hira-v.md), [docs/FrodoC64_Porting.md](../../../docs/FrodoC64_Porting.md).
+[README.hira-v.md](README.hira-v.md), [software/ports/FrodoC64/docs/FrodoC64_Porting.md](docs/FrodoC64_Porting.md).
 Source: `frodo.cpp` (the frontend), `hirav/glue.cpp` (the core's glue), `frodo/` (upstream).
 
 ```
