@@ -18,7 +18,7 @@ working on both (2026-10-26).
   and plays correctly, in the emulator and in the host reference. A display
   frame's emulation takes **1.1 ms of its 16.7** (6.5% of the A25's
   instructions) running a raster-bar demo with sound. That's about an eighth of
-  ChipsC64.app's cost after all its optimisation (`docs/ChipsC64_Porting.md`): Frodo
+  ChipsC64.app's cost after all its optimisation (`software/ports/ChipsC64/docs/ChipsC64_Porting.md`): Frodo
   Lite runs a raster line at a time, where chips ticks every chip on every
   cycle. Works on the board (2026-10-26); the figures are the emulator's.
 - **The Blackhole** (X280, RV64): boots the free Open ROMs to READY and runs a
