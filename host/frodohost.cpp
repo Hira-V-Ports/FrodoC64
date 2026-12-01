@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+//
 // frodohost.cpp -- Frodo's core and Hira-V glue (FrodoC64/frodo/, hirav/glue.cpp)
 // on the host, run as the app runs it (Hira-V; not part of Frodo). The
 // reference the app is held to.

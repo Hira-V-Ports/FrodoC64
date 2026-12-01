@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+//
 // sys.cpp -- Hira-V's files for the Frodo core's C library (hirav/compat.cpp)
 // (Hira-V; not part of Frodo). The core is hosted C++, built against newlib's
 // headers, and cannot include libu (whose headers need the freestanding

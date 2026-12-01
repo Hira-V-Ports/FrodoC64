@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+//
 #pragma once
 // roms.h -- the file names the C64's three ROMs are looked for under, in a
 // `roms` folder of the settings (Hira-V; not part of Frodo; ChipsC64 keeps the same list). The plain names
