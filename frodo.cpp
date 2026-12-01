@@ -21,7 +21,7 @@
 //
 // THE ROMS. A C64 needs its BASIC, KERNAL and character ROMs, and Commodore's
 // are not free to give away: put them in a `roms` folder (C64.app's, shared;
-// ChipsC64/hirav/roms.h lists the names). With the 1541's ROM there too
+// hirav/roms.h lists the names, as ChipsC64's does). With the 1541's ROM there too
 // (1541, 1541.rom, dos1541.bin), the drive is emulated down to its processor;
 // without it, at the DOS level -- which patches Commodore's KERNAL to reach it,
 // so a disk wants Commodore's KERNAL. The MEGA65 project's free Open ROMs boot
@@ -69,7 +69,7 @@
 #include "picture.hpp"
 #include "ucfg.hpp"
 #include "hirav/frodo_api.h"
-#include "../ChipsC64/hirav/roms.h"
+#include "hirav/roms.h"
 #include "ui/fit.hpp"
 #include "c64keyboard.hpp"                 // apps/common: the C64s' keyboard and controls
 #include "upadmap.hpp"                     // the game controls (lib/libu)
