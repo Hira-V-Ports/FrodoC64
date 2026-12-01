@@ -12,8 +12,8 @@ FrodoC64 GAME.crt          the cartridge in the expansion port, from power-on
 launch FrodoC64 GAME.d64
 ```
 
-**Status.** Built for both machines (`DYN_APPS` in `software/Makefile`), and tested
-working on both (2026-10-26).
+**Status.** Built for every machine (`DYN_APPS` in `software/Makefile`), and tested
+working on the Tang and the Blackhole (2026-10-26).
 - **The Tang** (A25, RV32): it boots, runs programs and cartridges, and draws
   and plays correctly, in the emulator and in the host reference. A display
   frame's emulation takes **1.1 ms of its 16.7** (6.5% of the A25's
