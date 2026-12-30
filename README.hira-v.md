@@ -139,8 +139,8 @@ ends by `exit`, so static destructors would never run anyway.
 
 A C64 needs its BASIC (8 KiB), KERNAL (8 KiB) and character (4 KiB) ROMs.
 They're looked for in the settings' `roms` folders: `/net/data/roms/c64/` then
-`/sd/data/roms/c64/`, the same as ChipsC64.app's (programs and disks in
-`/net/data/assets/c64/`, then `/sd/data/assets/c64/`), under the names in
+`/local/disks/sys/data/roms/c64/`, the same as ChipsC64.app's (programs and disks in
+`/net/data/assets/c64/`, then `/local/disks/sys/data/assets/c64/`), under the names in
 `ChipsC64/hirav/roms.h`. The 1541 is emulated in one of two ways:
 
 - **With the 1541's ROM** (16 KiB: `1541`, `1541.rom`, `dos1541.bin`), down

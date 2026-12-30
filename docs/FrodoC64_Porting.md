@@ -179,7 +179,7 @@ before the first run, and move anything large in `.bss` to the heap.**
 
 Frodo needs BASIC (8 KiB), KERNAL (8 KiB) and the characters (4 KiB), found
 in the settings' `roms` folders (`/net/data/roms/c64/`, then
-`/sd/data/roms/c64/`, since 2026-10-24)
+`/local/disks/sys/data/roms/c64/`, since 2026-10-24)
 under the same names ChipsC64.app uses (`ChipsC64/hirav/roms.h`), so the two apps
 share one folder. The 1541's ROM (16 KiB) is optional, and decides how the
 drive is emulated:

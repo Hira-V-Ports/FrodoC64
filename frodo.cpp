@@ -31,12 +31,14 @@
 // so a disk wants Commodore's KERNAL. The MEGA65 project's free Open ROMs boot
 // BASIC, and run programs, but not disks.
 //
-// THE SETTINGS, /sd/config/FrodoC64/app.cfg over app.base.cfg (ucfg):
+// THE SETTINGS, /local/disks/sys/config/FrodoC64/app.cfg over app.base.cfg (ucfg):
 //
-//   roms = /sd/data/roms/c64/   where the ROMs are; one line a folder, in order
-//   prg = /sd/data/assets/c64/  where a bare program or disk name is looked for; likewise
-//   keyboard = characters       how the PC's keys type: characters (what a key types is what
-//                               the C64 gets) or positions (the C64's key where the PC's is)
+//   roms = /local/disks/sys/data/roms/c64/   where the ROMs are; one line a folder, in order
+//                                            unset: roms/c64/ in each data folder (SYS_DIR)
+//   prg = /local/disks/sys/data/assets/c64/  where a bare program or disk name is looked for; likewise
+//                                            unset: assets/c64/ in each data folder (SYS_DIR)
+//   keyboard = characters                    how the PC's keys type: characters (what a key types is what
+//                                            the C64 gets) or positions (the C64's key where the PC's is)
 //
 // THE CLOCK. Frodo Lite runs a raster line (63 cycles, PAL) at a time. Each
 // display frame (60 Hz) runs its share of the PAL C64's 985248 cycles a second
@@ -60,7 +62,7 @@
 // THE C64'S OWN KEYS AND ITS JOYSTICKS are game controls (lib/libu/upadmap.hpp; docs/Gamepads.md
 // "The C64s"): RUN/STOP, RESTORE, C=, CTRL, F1..F8, CLR/HOME, the pound, the arrows <- and ^, and
 // both joysticks, each bound to keys and/or a game controller's controls, in
-// /sd/config/FrodoC64/controls.cfg over controls.base.cfg (Esc, Page Up, the Alts, Tab and Left Ctrl, F1..F8,
+// /local/disks/sys/config/FrodoC64/controls.cfg over controls.base.cfg (Esc, Page Up, the Alts, Tab and Left Ctrl, F1..F8,
 // Home, End, `, Page Down; joystick 2 on the keypad). Ctrl+F2 opens the system's dialog for them.
 // A key bound to one is the function's, not typed. And the app's own:
 //
@@ -388,15 +390,11 @@ void join(char* d, u32 cap, const char* dir, const char* name, const char* ext =
     cat(d + u::strlen(d), cap - u::strlen(d), ext);
 }
 
-ucfg::Cfg g_config;                         // /sd/config/FrodoC64/app[.base].cfg
-
-template <class F> void each_folder(const char* key, const char* d1, const char* d2, F&& look) {
-    if (g_config.each(key, [&](const char* dir, u32) { look(dir); }) == 0) { look(d1); look(d2); }
-}
+ucfg::Cfg g_config;                         // config/FrodoC64/app[.base].cfg
 
 u8* load_rom(const char* const* names, u32 size, const char* what, bool needed) {
     u8* found = nullptr;
-    each_folder("roms", "/net/data/roms/c64/", "/sd/data/roms/c64/", [&](const char* dir) {
+    ucfg::each_folder(g_config, "roms", usys::DIR_DATA, "roms/c64/", [&](const char* dir) {
         for (const char* const* n = names; *n && !found; ++n) {
             char path[kPath];
             join(path, kPath, dir, *n);
@@ -417,7 +415,7 @@ u8* load_rom(const char* const* names, u32 size, const char* what, bool needed) 
 bool find(const char* arg, char* path) {
     if (has_slash(arg)) { cat(path, kPath, arg); return exists(path); }
     bool found = false;
-    each_folder("prg", "/net/data/assets/c64/", "/sd/data/assets/c64/", [&](const char* dir) {
+    ucfg::each_folder(g_config, "prg", usys::DIR_DATA, "assets/c64/", [&](const char* dir) {
         if (found) return;
         for (const char* ext : { "", ".prg", ".d64", ".t64", ".g64", ".crt" }) {
             join(path, kPath, dir, arg, ext);
@@ -521,11 +519,10 @@ int umain(const Args& args) {
         // The keyboard's way, and the game controls: controls.cfg beside the settings, over its base.
         char mode[16] = {};
         if (g_config.get("keyboard", mode, sizeof mode) && ustr(mode) == ustr("positions")) g_kbd.mode = c64kbd::Keyboard::Positions;
-        static char name[96], cpath[kPath];
+        static char cpath[kPath];
         static const char* names[c64kbd::kFunctionCount];
         for (u32 f = 0; f < c64kbd::kFunctionCount; ++f) names[f] = c64kbd::kFunctions[f].name;
-        ucfg::app_name(args, name, sizeof name);
-        cat(cpath, kPath, "/sd/config/", name, "/controls.cfg");
+        if (!u::dir_path(usys::DIR_CONFIG, usys::DIR_APP | usys::DIR_WRITE, "controls.cfg", cpath, kPath)) cpath[0] = 0;
         g_controls = new upadmap::Input();
         g_controls->begin(cpath, names, c64kbd::kFunctionCount, 1);
         if (!g_controls->load()) Line().s("frodo: controls: neither ").s(cpath).s(" nor its .base.cfg").out();

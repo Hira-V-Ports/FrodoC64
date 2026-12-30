@@ -67,8 +67,8 @@ Built for every Hira-V machine (`DYN_APPS` in Hira-V's `software/Makefile`): the
 A C64's BASIC, KERNAL and character ROMs and, for disks run down to the drive's 6502, the 1541's
 ROM. Commodore's are not free to redistribute, and none are in this repository (`.gitignore` keeps
 out `roms/`, `*.prg`, `*.d64`). They are looked for in the settings' `roms` folders,
-`/net/data/roms/c64/` then `/sd/data/roms/c64/`, under the same names as ChipsC64's. Programs,
-disks (`.d64`) and cartridges (`.crt`) in `/net/data/assets/c64/`, then `/sd/data/assets/c64/`.
+`/net/data/roms/c64/` then `/local/disks/sys/data/roms/c64/`, under the same names as ChipsC64's. Programs,
+disks (`.d64`) and cartridges (`.crt`) in `/net/data/assets/c64/`, then `/local/disks/sys/data/assets/c64/`.
 Disks need Commodore's ROMs; the free Open ROMs run BASIC and programs only.
 
 ROMs, disk images and game data are never committed to this repository.
@@ -93,7 +93,7 @@ FrodoC64 --3x GAME.d64      the picture 1 to 4 times as big (--1x .. --4x); --no
 
 ### Settings
 
-`/sd/config/FrodoC64/app.cfg` over `app.base.cfg`: `roms` (folders the C64's ROMs, and the 1541's,
+`/local/disks/sys/config/FrodoC64/app.cfg` over `app.base.cfg`: `roms` (folders the C64's ROMs, and the 1541's,
 are looked for in), `prg` (folders a bare program or disk name is looked for in), `keyboard`
 (`characters` or `positions`, below).
 
@@ -117,7 +117,7 @@ Either way: Return, Space, Backspace (DEL; Shift: INST), Insert (INST), Delete (
 ### The controls
 
 The C64's own keys and both joysticks are game controls (Hira-V's docs/Gamepads.md, "The C64s"), each
-bound to keys and/or a game controller's controls, in `/sd/config/FrodoC64/controls.cfg` over
+bound to keys and/or a game controller's controls, in `/local/disks/sys/config/FrodoC64/controls.cfg` over
 `controls.base.cfg`. **Ctrl+F2** opens the Controls dialog. A key bound to a function is the
 function's, not typed; the PC's Shift held goes with a function's key (Shift+RUN/STOP is RUN).
 
